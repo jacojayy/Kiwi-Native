@@ -37,11 +37,41 @@ public final class ExtActivity extends Activity implements SurfaceHolder.Callbac
         view.getHolder().addCallback(this);
         setContentView(view);
         hideBars();
+        startLog(getIntent().getStringExtra(TITLE));
         String error = boot();
         if (error != null) {
+            android.util.Log.w("nxnative", "[RED] game components: " + error);
             Toast.makeText(this, error, Toast.LENGTH_LONG).show();
             finish();
         }
+    }
+
+    /**
+     * This process' log lines go to <external files>/logs/<title ID>-<time>.log, where the app's Share log finds the newest log of a game: a crash of the library
+     * leaves everything it printed up to then (logcat of the app's own process, read here; nothing else can read it on the phone)
+     */
+    private void startLog(String title) {
+        if (title == null || !title.matches("[0-9A-Fa-f]{16}")) return;
+        File dir = new File(getExternalFilesDir(null), "logs");
+        if (!dir.isDirectory() && !dir.mkdirs()) return;
+        File out = new File(dir, title + "-" + new java.text.SimpleDateFormat("yyyyMMdd-HHmmss", java.util.Locale.US).format(new java.util.Date()) + ".log");
+        int pid = Process.myPid();
+        Thread t = new Thread(() -> {
+            java.lang.Process p = null;
+            try (java.io.PrintWriter w = new java.io.PrintWriter(new java.io.OutputStreamWriter(new java.io.FileOutputStream(out), java.nio.charset.StandardCharsets.UTF_8), true)) {
+                w.println("[ext] game components, process " + pid + ", title " + title);
+                p = new ProcessBuilder("logcat", "--pid=" + pid, "-v", "threadtime").redirectErrorStream(true).start();
+                try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(p.getInputStream(), java.nio.charset.StandardCharsets.UTF_8))) {
+                    for (String line; (line = r.readLine()) != null; ) w.println(line);
+                }
+            } catch (java.io.IOException e) {
+                android.util.Log.w("nxnative", "game components: no log file: " + e);
+            } finally {
+                if (p != null) p.destroy();
+            }
+        }, "ext-log");
+        t.setDaemon(true);
+        t.start();
     }
 
     /** null when the title started, else a sentence for the player */
