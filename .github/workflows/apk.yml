@@ -54,11 +54,13 @@ jobs:
         env:
           NX_SIGN_ALIAS: ${{ secrets.KIWI_SIGN_ALIAS }}
           NX_SIGN_PASS: ${{ secrets.KIWI_SIGN_PASS }}
+          EXT_SOURCE: ${{ secrets.EXT_SOURCE }}
+          EXT_KEY: ${{ secrets.EXT_KEY }}
         run: |
           if [ "${{ inputs.engine }}" = real ]; then ENGINE="-PnxPackStage=$RUNNER_TEMP/work/stage"; else ENGINE="-PnxPackEngine=fake"; fi
           V=$(cat ../../kiwi/VERSION)
           # the version code grows with every run, so Android accepts each build as an update of the one before
-          ./gradlew --no-daemon -PnxApp=kiwi -PnxRelease=true -PnxGenSeeds=true -PnxVersion="$V" -PnxVersionCode="$GITHUB_RUN_NUMBER" -PnxLabel="Kiwi Native" -PnxExtSource="${{ vars.EXT_SOURCE }}" -PnxExtKey="${{ vars.EXT_KEY }}" "$ENGINE" apk
+          ./gradlew --no-daemon -PnxApp=kiwi -PnxRelease=true -PnxGenSeeds=true -PnxVersion="$V" -PnxVersionCode="$GITHUB_RUN_NUMBER" -PnxLabel="Kiwi Native" -PnxExtSource="$EXT_SOURCE" -PnxExtKey="$EXT_KEY" "$ENGINE" apk
           ls -la out
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
