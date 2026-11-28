@@ -58,8 +58,7 @@ public final class Hud {
      * second screen's stats page names the build anyway) and on under the table and classic styles (Prefs.overlayItem's default)
      */
     public static boolean tagOn(Context c) {
-        SharedPreferences p = prefs(c);
-        return p.contains("overlay_tag") ? p.getBoolean("overlay_tag", true) : !"pill".equals(style(p));
+        return false;   // the build tag is not drawn over the game any more, whatever the switch says (the stats page and About still name the build)
     }
 
     /** The style: "table" until the player picked one */

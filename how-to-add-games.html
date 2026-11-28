@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to add games to Kiwi Native</title>
+<style>
+  :root {
+    --bg: #f6f7f4;
+    --fg: #1d2420;
+    --muted: #5b665f;
+    --card: #ffffff;
+    --line: #dde2dc;
+    --accent: #2f7d4f;
+    --accent-soft: #e3f1e8;
+    --warn: #8a5a00;
+    --warn-soft: #fbf0d9;
+    --code-bg: #eef1ec;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141916;
+      --fg: #e6ebe7;
+      --muted: #9aa69e;
+      --card: #1c231f;
+      --line: #2e3832;
+      --accent: #6fcf97;
+      --accent-soft: #1d3326;
+      --warn: #f0c46a;
+      --warn-soft: #3a2f14;
+      --code-bg: #232c26;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    padding: 32px 16px 64px;
+  }
+  main { max-width: 760px; margin: 0 auto; }
+  h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 8px; }
+  h2 { font-size: 1.35rem; margin: 40px 0 12px; padding-top: 8px; border-top: 1px solid var(--line); }
+  h3 { font-size: 1.05rem; margin: 24px 0 8px; }
+  p { margin: 0 0 12px; }
+  .lead { color: var(--muted); font-size: 1.05rem; margin-bottom: 24px; }
+  ul, ol { padding-left: 1.4rem; margin: 0 0 12px; }
+  li { margin-bottom: 6px; }
+  code {
+    font: 0.9em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    background: var(--code-bg);
+    padding: 1px 5px;
+    border-radius: 4px;
+    overflow-wrap: anywhere;
+  }
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 12px 14px;
+    overflow-x: auto;
+    margin: 0 0 14px;
+    font: 0.88rem/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  pre code { background: none; padding: 0; }
+  .note, .warn {
+    border-radius: 6px;
+    padding: 12px 14px;
+    margin: 0 0 14px;
+  }
+  .note { background: var(--accent-soft); }
+  .warn { background: var(--warn-soft); color: var(--fg); }
+  .routes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 0 16px; }
+  .route {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 14px;
+    min-width: 0;
+  }
+  .route b { color: var(--accent); }
+  @media (max-width: 560px) { .routes { grid-template-columns: 1fr; } }
+  .tablewrap { overflow-x: auto; margin: 0 0 14px; }
+  table { border-collapse: collapse; width: 100%; min-width: 480px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+  footer { margin-top: 48px; color: var(--muted); font-size: 0.9rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>How to add games to Kiwi Native</h1>
+  <p class="lead">What you need, and the two ways to do it: a game the project already supports, or a brand new one.</p>
+
+  <div class="warn">
+    <b>Your own games only.</b> The project takes a dump folder you made from your own console. It uses no keys and contains no Nintendo code, firmware or keys. It does not explain how to get games.
+  </div>
+
+  <h2>What you need</h2>
+  <ol>
+    <li>
+      <b>A dump folder from your own console.</b> The game's extracted files in the console's layout:
+<pre><code>&lt;dump folder&gt;/
+  base/program/0/exefs/    main.npdm, main, sdk, rtld, subsdk*
+  base/program/0/romfs/
+  updates/&lt;version&gt;/program/0/{exefs,romfs}/   (optional)
+  dlc/&lt;DLC title ID&gt;/&lt;version&gt;/...             (optional)</code></pre>
+      A <code>.nup</code> package of the same content works too. The flattened layout (<code>base/exefs</code>, <code>base/romfs</code>) is read as well. An NSP from NSP-Box can be unpacked with <code>scripts/nsp_extract.py</code>, and <code>scripts/dump_layout.py</code> converts other dump layouts. Encrypted NCAs are refused.
+    </li>
+    <li>
+      <b>The packer's environment.</b>
+      <ul>
+        <li>Python 3.12 with <code>capstone</code>, <code>lz4</code> and <code>zbic</code>.</li>
+        <li>Python 3.14 (or <code>backports.zstd</code>), the .NET 10 runtime and <code>spirv-val</code>, for the shader build.</li>
+        <li><code>android/environment.yml</code> has the full list, and <code>scripts/bananative.command</code> sets it up.</li>
+      </ul>
+    </li>
+    <li><b>A phone</b> with a 64-bit ARM CPU and Android 13 or newer. A dump folder read in place also needs All files access. A <code>.nup</code>, or a folder copied into the app, doesn't.</li>
+    <li><b>An APK built with that game's profile.</b> The profile is picked with <code>-PnxGames</code>. The app only runs games its APK has a profile for.</li>
+  </ol>
+
+  <div class="routes">
+    <div class="route"><b>Route A</b><br>The game is already in the games table. You only need your dump, then pack and play.</div>
+    <div class="route"><b>Route B</b><br>The game has no profile yet. This is real porting work and needs reverse engineering.</div>
+  </div>
+
+  <h2>Route A: the game already has a profile</h2>
+  <p>The games table in <code>dm/games/README.md</code> lists about 150 profiles, so most titles are covered.</p>
+  <ol>
+    <li>Put the dump folder somewhere with plenty of room. Packs and shaders go in <code>&lt;dump folder&gt;/&lt;title ID&gt;-work</code>.</li>
+    <li>
+      Pack it from a computer:
+<pre><code>&lt;dump folder&gt;/.venv-nxnative/bin/python scripts/pack_android.py &lt;dump folder&gt;/&lt;game folder&gt;</code></pre>
+      This rewrites the game's code and builds the shader library. The shader build takes about 10 minutes for a big game.
+    </li>
+    <li><b>Or skip the computer.</b> In the Android app tap <b>Add game</b>, pick the dump folder or <code>.nup</code>, then tap <b>Prepare</b>. The phone builds the pack itself.</li>
+    <li>Tap <b>Play</b>.</li>
+  </ol>
+  <div class="note">
+    If your dump's game version differs from the build the profile covers, the launcher tells you which builds differ. Update-specific code patches are keyed by build ID, so a new update can need extra work.
+  </div>
+
+  <h2>Route B: a game with no profile</h2>
+  <ol>
+    <li>
+      <b>Survey it.</b> Run <code>scripts/build_ipa_from_nsp.py &lt;dump folder&gt;</code>. With no matching profile it writes <code>&lt;title ID&gt;_survey/survey.md</code>, which covers:
+      <ul>
+        <li>SDK version, engine and graphics API (NVN, OpenGL or Vulkan);</li>
+        <li>the SVCs and system registers the rewriter must handle;</li>
+        <li>the services the host doesn't implement yet;</li>
+        <li>a guessed <code>game.tsv</code>.</li>
+      </ul>
+    </li>
+    <li>
+      <b>Make the profile</b> in <code>dm/games/&lt;title ID&gt;/</code>. It needs:
+      <ul>
+        <li><code>game.tsv</code>, the game's constants;</li>
+        <li>a <code>README.md</code> note and a row in the games table;</li>
+        <li>the shader tables from <code>shader_split.py</code> (<code>shader_map.tsv</code>, <code>shader_facts.tsv</code>, <code>shader_pairs.tsv</code>);</li>
+        <li><code>patches.py</code> with rewriter cuts, if the game needs them.</li>
+      </ul>
+    </li>
+    <li>
+      <b>Bring it up.</b> Follow <code>docs/agents/03-bringup.md</code>. Most failures are a new form of one already in <code>docs/reference/</code> and <code>docs/agents/symptoms.md</code>. Typical work:
+      <ul>
+        <li>missing service hooks, SVCs and threads;</li>
+        <li>memory layout;</li>
+        <li>shader translation for that engine;</li>
+        <li>archive formats the shader split can't read yet.</li>
+      </ul>
+    </li>
+    <li><b>Check the change</b> as in <code>docs/agents/06-dev-loop.md</code>: the unit tests, the Python tests, and short phone runs on the system GPU driver and on a Turnip driver.</li>
+  </ol>
+
+  <h2>Limits on a phone</h2>
+  <div class="tablewrap">
+    <table>
+      <tr><th>Topic</th><th>What to know</th></tr>
+      <tr><td>Storage</td><td>Dumps and packs run to tens of GB. Keep them on an SD card or shared storage, not in a nearly full home folder.</td></tr>
+      <tr><td>Terminal</td><td>The packer and shader build are heavy (.NET, <code>spirv-val</code>, Python 3.14). Packing on a PC, or letting the app's on-device <b>Prepare</b> do it, is easier.</td></tr>
+      <tr><td>Status</td><td>Some games are marked provisional or unverified on Android in their notes, and many Unreal Engine 4 and 5 titles are only at the bring-up stage.</td></tr>
+    </table>
+  </div>
+
+  <h2>Where to look in the repo</h2>
+  <div class="tablewrap">
+    <table>
+      <tr><th>Question</th><th>File</th></tr>
+      <tr><td>Which games have a profile</td><td><code>dm/games/README.md</code> (games table)</td></tr>
+      <tr><td>One game's status and issues</td><td><code>dm/games/&lt;title ID&gt;/README.md</code></td></tr>
+      <tr><td>Dump layout</td><td><code>docs/agents/01-extract.md</code></td></tr>
+      <tr><td>Surveying a new title</td><td><code>docs/agents/02-survey.md</code></td></tr>
+      <tr><td>Getting a game to its frame loop</td><td><code>docs/agents/03-bringup.md</code></td></tr>
+      <tr><td>Packing and the launcher</td><td><code>android/README.md</code></td></tr>
+      <tr><td>Running on the phone</td><td><code>android/TESTING.md</code></td></tr>
+      <tr><td>Crash, hang or wrong picture</td><td><code>docs/agents/symptoms.md</code></td></tr>
+    </table>
+  </div>
+
+  <footer>Written from the project's own docs (AGENTS.md, dm/games/README.md, docs/agents, android/README.md).</footer>
+</main>
+</body>
+</html>

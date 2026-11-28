@@ -102,7 +102,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('PILL_MAX_WIDTH = 0.75f;', h)
         self.assertIn('getCurrentWindowMetrics().getBounds().width()', h)
         self.assertIn('if (pill) fitTo(view, view.getMeasuredWidth());', h)
-        self.assertIn('return p.contains("overlay_tag") ? p.getBoolean("overlay_tag", true) : !"pill".equals(style(p));', h)
+        self.assertIn('public static boolean tagOn(Context c) {\n        return false;', h)   # the build tag is never drawn over the game
         g = (NX / 'GameActivity.java').read_text()
         self.assertEqual(g.count('hernandez.kiwinative.kiwi.overlay.Hud.tagOn(this)'), 2)
         self.assertNotIn('Prefs.overlayItem(this, "tag")', g)
