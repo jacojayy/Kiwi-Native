@@ -192,6 +192,10 @@ The full guide, with every command, is [docs/porting-a-game.md](docs/porting-a-g
   a build with mods, which starts by itself (it waits while another build runs). Until that build is ready, **Play**
   says when it will be, so the game never opens your modded save without its mod. After a failed build, tap **Build
   with mods** to try again. <!-- KIWI: issue #514 -->
+- **Memory search**: the in-game panel's **Search** tab opens a card over the game. Type a number the game keeps, such as health or coins (or take a
+  **Blind search** snapshot when you do not know it), change it in the game, then tap **Increased**, **Decreased** or **Unchanged**, or **Refine** with
+  the new number, until a few places are left. Tap one to write a value, or **Freeze** it to hold it. Searches the game's heap, with integers and
+  floats; on Kiwi Core a small **Search** button at the top left opens the same card. A changed value is stored when the game saves, so back up the save first.
 - **Saves**: back up, restore, import and **Delete save data** on the game's **Saves** tab.
 
 A game can also be built on a computer and pushed to the device: see [BUILDER.md](kiwi/docs/BUILDER.md). The builder is tested

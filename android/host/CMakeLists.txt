@@ -79,6 +79,7 @@ list(APPEND HOST_C ${ROOT}/dm/kiwi/kiwi_frametime.c)   # KIWI: the time between 
 list(APPEND HOST_C ${ROOT}/dm/kiwi/kiwi_audiosync.c)   # KIWI: the audio renderer's output follows the game's pace (kiwi_audiosync.h)
 list(APPEND HOST_C ${ROOT}/dm/kiwi/kiwi_audiovoice.c)   # KIWI: the game's voice play-state changes for the audio follower (kiwi_audiovoice.c)
 list(APPEND HOST_C ${ROOT}/dm/kiwi/kiwi_gpufloor.c)   # KIWI: the GPU clock floor on "highest only" KGSL kernels and an earlier first part (kiwi_gpufloor.c)
+list(APPEND HOST_C ${ROOT}/dm/kiwi/kiwi_memsearch.c)   # KIWI: Memory search, the in-game panel's Search tab: a value scanner over the game's heap (kiwi_memsearch.h)
 # KIWI begin: the RomFS read straight from the player's dumps (DM_ROMFS=nsp:..., dm/kiwi/kiwi_nsp.h, DM_NSP_DIRECT below): the image over the dumps and
 # the three files of the importer that read them (keys, containers, NCA sections, AES, LZ4; dm/kiwi/import). Their AES and SHA paths for arm64 are picked at
 # run time and carry their own target attributes, so no file needs a flag for them; -O2 as the importer's own build (the cipher and the decoder are the cost of a read)

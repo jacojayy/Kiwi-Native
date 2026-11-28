@@ -3335,3 +3335,24 @@ view (Settings › Developer) shows the testers' toasts and the in-game menu's t
 | `android/app/src/main/java/hernandez/kiwinative/MainActivity.java` | 1 | the ignored adb command's toast with Developer view only | `// KIWI:` |
 | `android/app/src/main/java/hernandez/kiwinative/SidePanel.java` | 4 | the two "DM_CTL is off" notes, the cap line and the frame generation state (`DevView.panel`, `DevView.frameGen`) | `// KIWI:` |
 | `android/app/src/main/java/hernandez/kiwinative/Lsfg.java` | 2 | "Not in this build" and the mode line through `DevView.panel` | `// KIWI:` / `/* KIWI */` |
+
+### Memory search: a value scanner over the game's heap, in the in-game panel (2026-11-28)
+
+A Cheat Engine style tool: find a number the game keeps (health, coins, a timer) by typing it or by a blind snapshot, narrow the list by what it did (increased,
+decreased, unchanged, or equal to a new value), then write a value or freeze it so the game cannot change it. Kiwi Native's host has it in `dm/kiwi/kiwi_memsearch.c`
+(the opened heap through `dm_guest_heap_read` / `dm_guest_heap_write`, the cheat VM's accessors, a chunk at a time), reached through `Native.mem*` and `nxlaunch.c`;
+the panel's Search tab (`kiwi/memsearch/MemSearchTab`, between Mods and Controls) opens a card over the game (`MemSearchCard`, steps in `MemSearchModel`). Kiwi Core
+(the game components) answers the same calls from its own library (`ExtNative.mem*`, no ABI bump: an older library only has no Search button) and `ExtActivity` has a
+Search button for the card. Tests: `dm/host/tests` `make kiwi-memsearch`, `dm/tools/tests/test_android_memsearch.py`.
+
+| File | Hunks | Change | Marker |
+|---|---|---|---|
+| `android/app/src/main/cpp/nxlaunch.c` | 1 | `Native.mem*`: the weak calls into `kiwi_memsearch.c` and their JNI | `// KIWI begin` / `// KIWI end` |
+| `android/app/src/main/cpp/CMakeLists.txt` | 2 | `dm/kiwi` on the include path of both targets | `# KIWI:` |
+| `android/host/CMakeLists.txt` | 1 | compiles `dm/kiwi/kiwi_memsearch.c` | `# KIWI:` |
+| `android/app/src/main/java/hernandez/kiwinative/Native.java` | 1 | the `mem*` declarations | `// KIWI begin` / `// KIWI end` |
+| `android/app/src/main/java/hernandez/kiwinative/ModsPanel.java` | 3 | the Search tab's name, its place in `opening`, its content in `build` (a Kiwi Native file in upstream's package) | `// KIWI` |
+| `dm/host/tests/Makefile` | 1 | the `kiwi-memsearch` target | `# KIWI:` |
+
+Kiwi' own files, no marker: `dm/kiwi/kiwi_memsearch.{c,h}`, `dm/host/tests/t_kiwi_memsearch.c`, `MemSearchBridge.java`, `kiwi/memsearch/*`, `kiwi/plugin/CoreMemSearch.java`,
+`pis_search.xml`. Upstream candidate: no (a tool for cheating in single player games, the launcher's own panel).

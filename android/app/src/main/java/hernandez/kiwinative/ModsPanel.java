@@ -21,7 +21,7 @@ import hernandez.kiwinative.kiwi.mods.ModsTab;
  * KIWI: the in-game panel's Mods tab (SPEC-mod-menu.md Package C; hernandez.kiwinative.kiwi.mods.ModsTab) in upstream's SidePanel, whose tabs, close and look are
  * package-private. A Kiwi Native file in upstream's launcher package, as CheatsBridge.java. SidePanel's hooks:
  * <ul>
- * <li>open: {@link #opening} gives the tabs (Performance, Display, Controls, Mods, General; Mods only when the game has cheats or mods and neither Settings ›
+ * <li>open: {@link #opening} gives the tabs (Performance, Display, Cheats, Mods, Search, Controls, General; Mods only when the game has cheats or mods and neither Settings ›
  *     App › Mods tab nor the game's Show in the game hides it) and the tab to open on (the last one shown, by name, kept across runs);</li>   <!-- KIWI: #827 -->
  * <li>build: {@link #build} builds the Mods tab when it is the one shown, and keeps which tab shows;</li>
  * <li>General: its cheat switches only when there is no Mods tab ({@link #shows});</li>
@@ -32,7 +32,7 @@ import hernandez.kiwinative.kiwi.mods.ModsTab;
 final class ModsPanel {
     private ModsPanel() {}
 
-    static final String MODS = "Mods", CHEATS = "Cheats";
+    static final String MODS = "Mods", CHEATS = "Cheats", SEARCH = "Search";
     private static final String[] BASE = {"Performance", "Display", "Controls", "General"};
     private static boolean shows, opened;   // shows: the Cheats tab shows (General's cheat switches go there)
 
@@ -47,6 +47,7 @@ final class ModsPanel {
         java.util.List<String> names = new java.util.ArrayList<>(java.util.Arrays.asList("Performance", "Display"));
         if (shows) names.add(CHEATS);
         if (mods) names.add(MODS);
+        if (hernandez.kiwinative.kiwi.memsearch.MemSearchTab.wanted(a, titleId)) names.add(SEARCH);   // Memory search (kiwi.memsearch), when the host has it
         names.add("Controls");
         names.add("General");
         SidePanel.TAB_NAMES = names.toArray(new String[0]);
@@ -62,6 +63,11 @@ final class ModsPanel {
     static boolean build(SidePanel p, Activity a, LinearLayout box, int tab) {
         String name = SidePanel.TAB_NAMES[Math.min(tab, SidePanel.TAB_NAMES.length - 1)];
         ModsTab.lastTab(a, name);
+        if (SEARCH.equals(name)) {
+            ModsTab.left();
+            hernandez.kiwinative.kiwi.memsearch.MemSearchTab.fill(a, box, p::close, v -> ModsPanel.style(a, v));
+            return true;
+        }
         if (!MODS.equals(name) && !CHEATS.equals(name)) { ModsTab.left(); return false; }
         ModsTab.fill(a, box, new ModsTab.Host() {
             @Override public void close() { p.close(); }

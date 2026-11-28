@@ -91,9 +91,9 @@ class Menus(unittest.TestCase):
     def test_the_rail(self):
         mp = (LAUNCHER / 'ModsPanel.java').read_text(encoding='utf-8')
         order = re.findall(r'names\.add\((\w+|"\w+")\)', mp)
-        self.assertEqual(order, ['CHEATS', 'MODS', '"Controls"', '"General"'], 'Performance, Display, then Cheats, Mods, Controls, the settings at the bottom')
+        self.assertEqual(order, ['CHEATS', 'MODS', 'SEARCH', '"Controls"', '"General"'], 'Performance, Display, then Cheats, Mods, Search, Controls, the settings at the bottom')
         rail = (INGAME / 'Rail.java').read_text(encoding='utf-8')
-        for tab, ic in (('Performance', 'bolt'), ('Display', 'display'), ('Cheats', 'cheats'), ('Mods', 'mods'), ('Controls', 'controller')):
+        for tab, ic in (('Performance', 'bolt'), ('Display', 'display'), ('Cheats', 'cheats'), ('Mods', 'mods'), ('Search', 'search'), ('Controls', 'controller')):
             self.assertIn(f'case "{tab}": return "{ic}";', rail, f'{tab} has the solid {ic}')
         self.assertIn('"General".equals(tab) ? "Menu settings"', rail, "General is the menu's own settings")
 
@@ -116,7 +116,7 @@ class Menus(unittest.TestCase):
             self.assertIn(f'<style name="{s}">', styles)
         for f in (RES / 'drawable').glob('pis_*.xml'):
             x = f.read_text(encoding='utf-8')
-            self.assertIn('generated from icons.py', x, f'{f.name}: made by design/kiwi-native/icons/icons.py')
+            self.assertTrue('generated from icons.py' in x or 'drawn by hand' in x, f'{f.name}: made by design/kiwi-native/icons/icons.py, or drawn by hand in its style')
             self.assertNotRegex(x, r'fillColor="#(?!00000000)', f'{f.name}: colours come from the theme (?attr/pnSolid*)')
 
     def test_ui_text_rules(self):

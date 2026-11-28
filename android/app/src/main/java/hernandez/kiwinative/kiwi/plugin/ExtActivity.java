@@ -3,17 +3,27 @@ package hernandez.kiwinative.kiwi.plugin;
 import android.app.Activity;
 import android.os.Bundle;
 import android.os.Process;
+import android.graphics.drawable.GradientDrawable;
+import android.view.Gravity;
 import android.view.InputDevice;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.SurfaceHolder;
 import android.view.SurfaceView;
+import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.Toast;
 
 import java.io.File;
+
+import hernandez.kiwinative.kiwi.ingame.Look;
+import hernandez.kiwinative.kiwi.memsearch.MemSearchCard;
+import hernandez.kiwinative.kiwi.memsearch.MemSearchTab;
 
 /**
  * A title that runs on the add-on, in a process of its own (android:process=":ext"): a full-screen surface handed to the add-on's library (ExtNative) with the
@@ -29,13 +39,16 @@ public final class ExtActivity extends Activity implements SurfaceHolder.Callbac
     private boolean surfaceUp;
     private int width, height;
     private SurfaceView view;
+    private FrameLayout root;   // the surface, and over it Memory search's button and card
 
     @Override protected void onCreate(Bundle saved) {
         super.onCreate(saved);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         view = new SurfaceView(this);
         view.getHolder().addCallback(this);
-        setContentView(view);
+        root = new FrameLayout(this);
+        root.addView(view, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        setContentView(root);
         hideBars();
         startLog(getIntent().getStringExtra(TITLE));
         String error = boot();
@@ -43,7 +56,39 @@ public final class ExtActivity extends Activity implements SurfaceHolder.Callbac
             android.util.Log.w("nxnative", "[RED] game components: " + error);
             Toast.makeText(this, error, Toast.LENGTH_LONG).show();
             finish();
+        } else {
+            addSearchButton(getIntent().getStringExtra(TITLE));
         }
+    }
+
+    /**
+     * Memory search (kiwi.memsearch): a small button at the top left that opens its card over the title, when the library has it and the player has not hidden the in-game
+     * tabs. The launcher's in-game panel is not in this process; this is the way to the same tool. Touches the button does not take go on to the title
+     */
+    private void addSearchButton(String title) {
+        if (title == null || !MemSearchTab.allowed(this, title) || !CoreMemSearch.here()) return;
+        float dp = getResources().getDisplayMetrics().density;
+        Button b = new Button(this);
+        b.setText("Search");
+        b.setAllCaps(false);
+        b.setTextSize(12);
+        b.setTextColor(Look.TEXT);
+        b.setMinHeight(0);
+        b.setMinimumHeight(0);
+        b.setMinWidth(0);
+        b.setMinimumWidth(0);
+        b.setPadding(Math.round(12 * dp), 0, Math.round(12 * dp), 0);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(Look.SHEET);
+        bg.setCornerRadius(999);
+        bg.setStroke(Math.max(1, Math.round(dp)), 0x33FFFFFF);
+        b.setBackground(bg);
+        b.setAlpha(0.55f);   // over the picture, quiet
+        b.setContentDescription("Memory search");
+        b.setOnClickListener(v -> MemSearchCard.toggle(this, root, new CoreMemSearch()));
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, Math.round(32 * dp), Gravity.TOP | Gravity.START);
+        lp.setMargins(Math.round(8 * dp), Math.round(8 * dp), 0, 0);
+        root.addView(b, lp);
     }
 
     /**
@@ -159,6 +204,7 @@ public final class ExtActivity extends Activity implements SurfaceHolder.Callbac
             if (action == KeyEvent.ACTION_UP) finish();
             return true;
         }
+        if (getCurrentFocus() instanceof EditText) return super.dispatchKeyEvent(e);   // typing in Memory search's card: its keys (Delete, Enter) are the field's, not the title's
         if (!booted || (action != KeyEvent.ACTION_DOWN && action != KeyEvent.ACTION_UP)) return super.dispatchKeyEvent(e);
         if (action == KeyEvent.ACTION_DOWN && e.getRepeatCount() > 0) return true;
         ExtNative.input(ExtNative.KEY, e.getDeviceId(), e.getKeyCode(), action == KeyEvent.ACTION_DOWN ? 1 : 0, 0f, 0f);

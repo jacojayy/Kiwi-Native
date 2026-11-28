@@ -29,4 +29,16 @@ public final class ExtNative {
     public static native void resume();
     /** Stops the title and returns when it is stopped (saves written) */
     public static native void shutdown();
+
+    // Memory search (CoreMemSearch, the Search button of ExtActivity): the same calls as the launcher's host (Native.mem*) over the library's own scanner. A library made before
+    // them has none: a call throws UnsatisfiedLinkError, and the title just has no Search. No ABI bump for that: nothing else in the handshake changed. A match list is long[]
+    // pairs [address, value, ...] (the value's 32 bits); type 0 integer, 1 float; cmp 0 increased, 1 decreased, 2 unchanged, -1 equal to the needle (refine)
+    public static native long[] memSearch(int needle, int type, float tol);
+    public static native int memSnapshot();
+    public static native long[] memCompare(int cmp, int type);
+    public static native long[] memRefine(long[] candidates, int cmp, int needle, int type, float tol);
+    public static native boolean memWrite(long address, byte[] value);
+    public static native void memFreeze(long address, int value);
+    public static native void memUnfreeze(long address);
+    public static native long[] memFrozen();
 }

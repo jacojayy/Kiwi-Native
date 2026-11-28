@@ -410,6 +410,7 @@ public final class Rail {
             case "Display": return "display";
             case "Cheats": return "cheats";
             case "Mods": return "mods";
+            case "Search": return "search";   // Memory search (kiwi.memsearch.MemSearchTab)
             case "Controls": return "controller";
             default: return "settings";
         }

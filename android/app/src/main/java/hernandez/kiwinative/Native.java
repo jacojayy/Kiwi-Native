@@ -178,6 +178,22 @@ final class Native {
     /** Reads &lt;build&gt;.txt and &lt;build&gt;.enabled again: a cheat already loaded keeps its on / off by key, a new key takes &lt;build&gt;.enabled's, one that is gone puts its code
      *  back. The entries now loaded, -1 the file could not be read (the old list stays), -2 not in this host */
     static native int cheatsReload();
+    // KIWI begin: Memory search, the in-game panel's Search tab (dm/kiwi/kiwi_memsearch.c). Values are 4 bytes; a match list is long[] pairs [address, value, ...], the value's 32 bits.
+    // type: 0 integer, 1 float (a needle is then the float's bits and tol how far a stored float may be from it); cmp: 0 increased, 1 decreased, 2 unchanged, -1 equal to the needle.
+    // null from a call: this host has no Memory search
+    static native long[] memSearch(int needle, int type, float tol);
+    /** A blind search's snapshot of the heap: 0 taken, -1 the game has no heap yet, -2 not enough memory, -3 not in this host */
+    static native int memSnapshot();
+    /** A blind search's comparison with the snapshot, which it uses up */
+    static native long[] memCompare(int cmp, int type);
+    /** The candidates (a match list) that still qualify, each with its value now; cmp as above, the needle and tol only for -1 */
+    static native long[] memRefine(long[] candidates, int cmp, int needle, int type, float tol);
+    static native boolean memWrite(long address, byte[] value);
+    /** Held: the value is written again about every 100 ms until memUnfreeze */
+    static native void memFreeze(long address, int value);
+    static native void memUnfreeze(long address);
+    static native void memUnfreezeAll();
+    static native long[] memFrozen();
     // KIWI end
     /** Game resolution while the game runs, for a game with graphics_scale rows (Profile.resolutionLive): the graphics scale (0-2, -1 following the operation mode) and the operation mode
      *  (0 handheld, 1 console, -1 the profile's own); the host posts the console's change notifications and the game queries them again (hle_oe.c nxhost_graphics_mode_set). False when this host has no such call */

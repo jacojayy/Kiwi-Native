@@ -652,6 +652,84 @@ JNIEXPORT jbyteArray JNICALL Java_hernandez_kiwinative_Native_cheatStatusUtf8(JN
 }
 JNIEXPORT jint JNICALL Java_hernandez_kiwinative_Native_cheatsReload(JNIEnv *env, jclass cls) { (void)env; (void)cls; return nxhost_cheats_reload ? nxhost_cheats_reload() : -2; }
 // KIWI end
+// KIWI begin: Memory search (Native.mem*, dm/kiwi/kiwi_memsearch.c). A match list crosses as long[] pairs [address, value, address, value, ...] (the value's 32 bits, sign-extended),
+// as it comes in for a refine; null from a call: this host has no Memory search
+#pragma weak nxhost_memsearch_search
+#pragma weak nxhost_memsearch_snapshot
+#pragma weak nxhost_memsearch_compare
+#pragma weak nxhost_memsearch_refine
+#pragma weak nxhost_memsearch_read
+#pragma weak nxhost_memsearch_write
+#pragma weak nxhost_memsearch_freeze
+#pragma weak nxhost_memsearch_unfreeze
+#pragma weak nxhost_memsearch_unfreeze_all
+#pragma weak nxhost_memsearch_frozen
+#include "kiwi_memsearch.h"
+static jlongArray ms_pairs(JNIEnv *env, const ms_match_t *m, size_t n) {
+    jlongArray a = (*env)->NewLongArray(env, (jsize)(n * 2));
+    if (!a || !n) return a;
+    jlong *p = (*env)->GetPrimitiveArrayCritical(env, a, NULL);
+    if (!p) return a;
+    for (size_t i = 0; i < n; i++) { p[i * 2] = (jlong)m[i].addr; p[i * 2 + 1] = (jlong)m[i].val; }
+    (*env)->ReleasePrimitiveArrayCritical(env, a, p, 0);
+    return a;
+}
+JNIEXPORT jlongArray JNICALL Java_hernandez_kiwinative_Native_memSearch(JNIEnv *env, jclass cls, jint needle, jint type, jfloat tol) {
+    (void)cls; if (!nxhost_memsearch_search) return NULL;
+    ms_match_t *r = malloc(MS_MAX_RESULTS * sizeof *r); if (!r) return (*env)->NewLongArray(env, 0);
+    size_t n = nxhost_memsearch_search(needle, type, tol, r, MS_MAX_RESULTS);
+    jlongArray a = ms_pairs(env, r, n); free(r); return a;
+}
+/** 0 taken, -1 the game has no heap yet, -2 not enough memory for it, -3 not in this host */
+JNIEXPORT jint JNICALL Java_hernandez_kiwinative_Native_memSnapshot(JNIEnv *env, jclass cls) { (void)env; (void)cls; return nxhost_memsearch_snapshot ? nxhost_memsearch_snapshot() : -3; }
+JNIEXPORT jlongArray JNICALL Java_hernandez_kiwinative_Native_memCompare(JNIEnv *env, jclass cls, jint cmp, jint type) {
+    (void)cls; if (!nxhost_memsearch_compare) return NULL;
+    ms_match_t *r = malloc(MS_MAX_RESULTS * sizeof *r); if (!r) return (*env)->NewLongArray(env, 0);
+    size_t n = nxhost_memsearch_compare(cmp, type, r, MS_MAX_RESULTS);
+    jlongArray a = ms_pairs(env, r, n); free(r); return a;
+}
+JNIEXPORT jlongArray JNICALL Java_hernandez_kiwinative_Native_memRefine(JNIEnv *env, jclass cls, jlongArray cand, jint cmp, jint needle, jint type, jfloat tol) {
+    (void)cls; if (!nxhost_memsearch_refine) return NULL;
+    jsize len = cand ? (*env)->GetArrayLength(env, cand) : 0;
+    size_t n = len > 0 ? (size_t)len / 2 : 0;
+    if (!n) return (*env)->NewLongArray(env, 0);
+    if (n > MS_MAX_RESULTS) n = MS_MAX_RESULTS;
+    ms_match_t *in = malloc(n * 2 * sizeof *in); if (!in) return (*env)->NewLongArray(env, 0);
+    ms_match_t *out = in + n;
+    jlong *p = (*env)->GetPrimitiveArrayCritical(env, cand, NULL);
+    if (!p) { free(in); return (*env)->NewLongArray(env, 0); }
+    for (size_t i = 0; i < n; i++) { in[i].addr = (uint64_t)p[i * 2]; in[i].val = (int32_t)p[i * 2 + 1]; }
+    (*env)->ReleasePrimitiveArrayCritical(env, cand, p, JNI_ABORT);
+    size_t k = nxhost_memsearch_refine(in, n, cmp, needle, type, tol, out);
+    jlongArray a = ms_pairs(env, out, k); free(in); return a;
+}
+/** len bytes at an address of the heap; an empty array when it is not inside it */
+JNIEXPORT jbyteArray JNICALL Java_hernandez_kiwinative_Native_memRead(JNIEnv *env, jclass cls, jlong addr, jint len) {
+    (void)cls; if (len <= 0 || len > 4096 || !nxhost_memsearch_read) return (*env)->NewByteArray(env, 0);
+    jbyte b[4096];
+    if (nxhost_memsearch_read((uint64_t)addr, b, (size_t)len)) return (*env)->NewByteArray(env, 0);
+    jbyteArray a = (*env)->NewByteArray(env, len);
+    if (a) (*env)->SetByteArrayRegion(env, a, 0, len, b);
+    return a;
+}
+JNIEXPORT jboolean JNICALL Java_hernandez_kiwinative_Native_memWrite(JNIEnv *env, jclass cls, jlong addr, jbyteArray value) {
+    (void)cls; jsize len = value ? (*env)->GetArrayLength(env, value) : 0;
+    if (len <= 0 || len > 4096 || !nxhost_memsearch_write) return JNI_FALSE;
+    jbyte b[4096]; (*env)->GetByteArrayRegion(env, value, 0, len, b);
+    return nxhost_memsearch_write((uint64_t)addr, b, (size_t)len) == 0 ? JNI_TRUE : JNI_FALSE;
+}
+JNIEXPORT void JNICALL Java_hernandez_kiwinative_Native_memFreeze(JNIEnv *env, jclass cls, jlong addr, jint value) { (void)env; (void)cls; if (nxhost_memsearch_freeze) nxhost_memsearch_freeze((uint64_t)addr, value); }
+JNIEXPORT void JNICALL Java_hernandez_kiwinative_Native_memUnfreeze(JNIEnv *env, jclass cls, jlong addr) { (void)env; (void)cls; if (nxhost_memsearch_unfreeze) nxhost_memsearch_unfreeze((uint64_t)addr); }
+JNIEXPORT void JNICALL Java_hernandez_kiwinative_Native_memUnfreezeAll(JNIEnv *env, jclass cls) { (void)env; (void)cls; if (nxhost_memsearch_unfreeze_all) nxhost_memsearch_unfreeze_all(); }
+JNIEXPORT jlongArray JNICALL Java_hernandez_kiwinative_Native_memFrozen(JNIEnv *env, jclass cls) {
+    (void)cls; if (!nxhost_memsearch_frozen) return NULL;
+    size_t n = nxhost_memsearch_frozen(NULL, 0);
+    ms_match_t *r = n ? malloc(n * sizeof *r) : NULL;
+    if (n && !r) return (*env)->NewLongArray(env, 0);
+    size_t k = n ? nxhost_memsearch_frozen(r, n) : 0; if (k > n) k = n;   // the set grew between the two calls: what was room for
+    jlongArray a = ms_pairs(env, r, k); free(r); return a;
+}
+// KIWI end
 // Game resolution of a game that sizes its scenes by the graphics scale, live from the in-game panel (Native.graphicsModeSet): the host changes the scale and operation mode
 // and posts the console's notifications (300, 30 / 31), which the game answers by querying them again
 #pragma weak nxhost_graphics_mode_set

@@ -790,3 +790,11 @@ kiwi-host: kiwi-audren-svc
 $(B)/t_kiwi_audren_svc: t_kiwi_audren_svc.c ../hle_audren_svc.c ../hle_sf.c ../hle.h ../dm.h $(GAME_H) | $(B)
 	$(CLANG) -O1 -g -Wall -Wno-unused-function -fsanitize=address,undefined $(PN_ASIF) -D_GNU_SOURCE -I.. $(GINC) -o $@ t_kiwi_audren_svc.c -lpthread -lm
 # KIWI end
+# KIWI: t_kiwi_memsearch: Memory search (dm/kiwi/kiwi_memsearch.c, included) over a fake guest heap: ints at every byte offset and across a chunk's seam, floats within a tolerance,
+# the blind snapshot, chained refines and the freeze thread
+.PHONY: kiwi-memsearch
+kiwi-memsearch: $(B)/t_kiwi_memsearch
+	$(B)/t_kiwi_memsearch
+kiwi-host: kiwi-memsearch
+$(B)/t_kiwi_memsearch: t_kiwi_memsearch.c ../../kiwi/kiwi_memsearch.c ../../kiwi/kiwi_memsearch.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -I.. -o $@ t_kiwi_memsearch.c -lpthread -lm
