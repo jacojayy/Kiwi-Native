@@ -1,0 +1,32 @@
+package hernandez.kiwinative.kiwi.plugin;
+
+import android.view.Surface;
+
+/**
+ * What the add-on's shared library (the bundle's bin/<abi>/ file) exports, called only in the add-on's own process (ExtActivity, android:process=":ext"): the
+ * app never loads it into the process that holds the launcher or the primary host. The library is loaded from files/plugins/ with System.load (Android does not let
+ * an app run a downloaded program file, but it does load a library from its own folder). Its JNI symbols are Java_hernandez_kiwinative_kiwi_plugin_ExtNative_<name>.
+ * A library that answers another abiVersion than ABI is refused before boot: that is the handshake. Sound is played by the library itself (it opens the device's
+ * audio output in the add-on's process), so no audio crosses a process boundary.
+ */
+public final class ExtNative {
+    private ExtNative() {}
+
+    /** Bumped when a function below changes in a way an older library cannot answer */
+    public static final int ABI = 1;
+    /** input kinds: a key (code: Android key code, value: 1 down / 0 up), a stick or trigger axis (code: MotionEvent axis, x: its value), a touch (code: pointer id, value: 0 down / 1 up / 2 move, x and y in surface pixels) */
+    public static final int KEY = 0, AXIS = 1, TOUCH = 2;
+
+    public static void load(String path) { System.load(path); }
+
+    public static native int abiVersion();
+    /** Starts the title (a dump folder or file the library reads), saves in saveDir, its own working files in dataDir; false when it cannot start. Returns at once: the title runs on the library's own threads, waiting for a surface */
+    public static native boolean boot(String gamePath, String saveDir, String dataDir);
+    /** The window to draw into (null, 0, 0 when it is gone) */
+    public static native void setSurface(Surface surface, int width, int height);
+    public static native void input(int kind, int pad, int code, int value, float x, float y);
+    public static native void pause();
+    public static native void resume();
+    /** Stops the title and returns when it is stopped (saves written) */
+    public static native void shutdown();
+}

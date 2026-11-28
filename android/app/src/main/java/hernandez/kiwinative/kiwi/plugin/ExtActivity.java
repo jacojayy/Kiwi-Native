@@ -1,0 +1,168 @@
+package hernandez.kiwinative.kiwi.plugin;
+
+import android.app.Activity;
+import android.os.Bundle;
+import android.os.Process;
+import android.view.InputDevice;
+import android.view.KeyEvent;
+import android.view.MotionEvent;
+import android.view.SurfaceHolder;
+import android.view.SurfaceView;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
+import android.view.WindowManager;
+import android.widget.Toast;
+
+import java.io.File;
+
+/**
+ * A title that runs on the add-on, in a process of its own (android:process=":ext"): a full-screen surface handed to the add-on's library (ExtNative) with the
+ * keys, sticks and touches the phone delivers. The library is loaded here only, from files/plugins/. The process ends with the activity, so the next title starts
+ * from a clean one. The title's saves go to the folder the launcher passes (the one its Saves page shows).
+ */
+public final class ExtActivity extends Activity implements SurfaceHolder.Callback {
+    static final String TITLE = "title_id", NAME = "name", GAME = "game", SAVE = "save";
+    private static final int[] AXES = {MotionEvent.AXIS_X, MotionEvent.AXIS_Y, MotionEvent.AXIS_Z, MotionEvent.AXIS_RZ, MotionEvent.AXIS_HAT_X, MotionEvent.AXIS_HAT_Y,
+            MotionEvent.AXIS_LTRIGGER, MotionEvent.AXIS_RTRIGGER, MotionEvent.AXIS_BRAKE, MotionEvent.AXIS_GAS};
+
+    private boolean booted;
+    private boolean surfaceUp;
+    private int width, height;
+    private SurfaceView view;
+
+    @Override protected void onCreate(Bundle saved) {
+        super.onCreate(saved);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        view = new SurfaceView(this);
+        view.getHolder().addCallback(this);
+        setContentView(view);
+        hideBars();
+        String error = boot();
+        if (error != null) {
+            Toast.makeText(this, error, Toast.LENGTH_LONG).show();
+            finish();
+        }
+    }
+
+    /** null when the title started, else a sentence for the player */
+    private String boot() {
+        PluginStore.Installed i = PluginStore.current(ExtInstaller.root(this));
+        if (i == null) return "The game components are not installed yet.";
+        String game = getIntent().getStringExtra(GAME), title = getIntent().getStringExtra(TITLE);
+        if (game == null || title == null) return "No game was given.";
+        if (!PluginStore.verify(i)) {   // the library is not the one that was installed: it is removed, and the next start of the app gets it again
+            try { PluginStore.remove(ExtInstaller.root(this)); } catch (java.io.IOException e) { android.util.Log.w("nxnative", "game components: " + e); }
+            return "The game components were damaged and will be downloaded again. Open the app on Wi-Fi.";
+        }
+        try {
+            ExtNative.load(i.binary.getPath());
+            if (ExtNative.abiVersion() != ExtNative.ABI) return "The game components need an update. Open the app on Wi-Fi to get it.";
+            String save = getIntent().getStringExtra(SAVE);
+            File saveDir = save == null || save.isEmpty() ? new File(getFilesDir(), "ext-saves/" + title) : new File(save);
+            File data = new File(getFilesDir(), "ext-data");
+            if (!saveDir.isDirectory() && !saveDir.mkdirs()) return "The save folder cannot be made: " + saveDir;
+            if (!data.isDirectory() && !data.mkdirs()) return "The working folder cannot be made.";
+            String keyError = shareKeys(data);
+            if (keyError != null) return keyError;
+            booted = ExtNative.boot(game, saveDir.getPath(), data.getPath());
+            if (booted && surfaceUp) ExtNative.setSurface(view.getHolder().getSurface(), width, height);
+            return booted ? null : "The game could not be started.";
+        } catch (UnsatisfiedLinkError e) {
+            android.util.Log.w("nxnative", "[RED] game components: " + e);
+            return "The game components could not be loaded. Open the app on Wi-Fi to get an update.";
+        }
+    }
+
+    /** The keys the launcher already holds (files/keys) go into the library's own folder (data/keys), where it reads them; null when they are there */
+    private String shareKeys(File data) {
+        File[] have = new File(getFilesDir(), "keys").listFiles();
+        if (have == null) return null;
+        File to = new File(data, "keys");
+        if (!to.isDirectory() && !to.mkdirs()) return "The working folder cannot be made.";
+        for (File k : have) {
+            if (!k.isFile()) continue;
+            File dest = new File(to, k.getName());
+            if (dest.isFile() && dest.length() == k.length()) continue;
+            try {
+                java.nio.file.Files.copy(k.toPath(), dest.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            } catch (java.io.IOException e) {
+                return "The keys could not be shared with the game components: " + e.getMessage();
+            }
+        }
+        return null;
+    }
+
+    private void hideBars() {
+        WindowInsetsController c = getWindow().getInsetsController();
+        if (c == null) return;
+        c.hide(WindowInsets.Type.systemBars());
+        c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+    }
+
+    @Override public void surfaceCreated(SurfaceHolder h) { /* the size comes with surfaceChanged */ }
+
+    @Override public void surfaceChanged(SurfaceHolder h, int format, int w, int hgt) {
+        surfaceUp = true;
+        width = w;
+        height = hgt;
+        if (booted) ExtNative.setSurface(h.getSurface(), w, hgt);
+    }
+
+    @Override public void surfaceDestroyed(SurfaceHolder h) {
+        surfaceUp = false;
+        if (booted) ExtNative.setSurface(null, 0, 0);
+    }
+
+    @Override protected void onPause() { super.onPause(); if (booted) ExtNative.pause(); }
+
+    @Override protected void onResume() { super.onResume(); hideBars(); if (booted) ExtNative.resume(); }
+
+    @Override protected void onDestroy() {
+        super.onDestroy();
+        if (booted) { booted = false; ExtNative.shutdown(); }
+        Process.killProcess(Process.myPid());   // this process holds only this title: the next one starts from a clean one
+    }
+
+    @Override public boolean dispatchKeyEvent(KeyEvent e) {
+        int action = e.getAction();
+        if (e.getKeyCode() == KeyEvent.KEYCODE_BACK) {
+            if (action == KeyEvent.ACTION_UP) finish();
+            return true;
+        }
+        if (!booted || (action != KeyEvent.ACTION_DOWN && action != KeyEvent.ACTION_UP)) return super.dispatchKeyEvent(e);
+        if (action == KeyEvent.ACTION_DOWN && e.getRepeatCount() > 0) return true;
+        ExtNative.input(ExtNative.KEY, e.getDeviceId(), e.getKeyCode(), action == KeyEvent.ACTION_DOWN ? 1 : 0, 0f, 0f);
+        return true;
+    }
+
+    @Override public boolean dispatchGenericMotionEvent(MotionEvent e) {
+        if (booted && e.getAction() == MotionEvent.ACTION_MOVE && (e.getSource() & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK) {
+            for (int axis : AXES) ExtNative.input(ExtNative.AXIS, e.getDeviceId(), axis, 0, e.getAxisValue(axis), 0f);
+            return true;
+        }
+        return super.dispatchGenericMotionEvent(e);
+    }
+
+    @Override public boolean onTouchEvent(MotionEvent e) {
+        if (!booted) return super.onTouchEvent(e);
+        int masked = e.getActionMasked(), idx = e.getActionIndex();
+        switch (masked) {
+            case MotionEvent.ACTION_DOWN:
+            case MotionEvent.ACTION_POINTER_DOWN:
+                ExtNative.input(ExtNative.TOUCH, 0, e.getPointerId(idx), 0, e.getX(idx), e.getY(idx));
+                return true;
+            case MotionEvent.ACTION_UP:
+            case MotionEvent.ACTION_POINTER_UP:
+                ExtNative.input(ExtNative.TOUCH, 0, e.getPointerId(idx), 1, e.getX(idx), e.getY(idx));
+                return true;
+            case MotionEvent.ACTION_MOVE:
+                for (int i = 0; i < e.getPointerCount(); i++) ExtNative.input(ExtNative.TOUCH, 0, e.getPointerId(i), 2, e.getX(i), e.getY(i));
+                return true;
+            case MotionEvent.ACTION_CANCEL:
+                for (int i = 0; i < e.getPointerCount(); i++) ExtNative.input(ExtNative.TOUCH, 0, e.getPointerId(i), 1, e.getX(i), e.getY(i));
+                return true;
+            default:
+                return super.onTouchEvent(e);
+        }
+    }
+}

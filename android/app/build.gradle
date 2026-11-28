@@ -7,6 +7,15 @@ plugins {
 // The games this APK runs: -PnxGames=<title ID>,<title ID>,... (default: gradle.properties' nxGames, every game supported on Android). Each has its profile (dm/games/<title ID>) compiled into a host of its
 // own, libnxhost_<title ID>.so with its libnxlaunch_<title ID>.so (src/main/cpp/CMakeLists.txt): the host has its profile compiled in, as dm/host/Makefile's GAME, so a game
 // runs only in an APK built with its profile. The first is the default (the graphics self-test loads its host)
+// KIWI: ExtConfig.encode: XOR with a mask made fresh for this build (NX_EXT_MASK), then Base64 (a masked string in BuildConfig, so the address is not plain text in the app)
+def extMaskHex = (1..16).collect { String.format('%02x', new java.security.SecureRandom().nextInt(256)) }.join()
+def extMask(String plain) {
+    if (!plain) return ''
+    byte[] b = plain.getBytes('UTF-8')
+    for (int i = 0; i < b.length; i++) b[i] = (byte) ((b[i] ^ Integer.parseInt(extMaskHex.substring(2 * (i % 16), 2 * (i % 16) + 2), 16)) & 0xff)
+    return java.util.Base64.encoder.encodeToString(b)
+}
+
 def nxGames = (providers.gradleProperty('nxGames').getOrElse('') ?: providers.gradleProperty('nxGame').getOrElse('')).split(',').collect { it.trim() }.findAll { it }.unique()
 if (!nxGames) throw new GradleException('nxGames: no game (gradle.properties names every supported one; -PnxGames=<title ID>,... builds fewer)')
 nxGames.each { g ->
@@ -343,6 +352,9 @@ android {
         // KIWI: one string literal per game, joined when the class loads: one literal of all of them passed javac's 65,535-byte limit for a constant
         // ("constant string too long") at 87 games
         buildConfigField 'String', 'NX_PROFILES', 'String.join("\\n", new String[] {' + nxProfiles.split(java.util.regex.Pattern.quote('\\n')).collect { "\"$it\"" }.join(', ') + '})'
+        buildConfigField 'String', 'NX_EXT_SOURCE', "\"${extMask(providers.gradleProperty('nxExtSource').getOrElse('').replaceAll(/[\\"\s]/, ''))}\""   // KIWI: where the game components' release index is (https URL), masked like ExtConfig.encode; empty: this build has none
+        buildConfigField 'String', 'NX_EXT_MASK', "\"${extMaskHex}\""   // KIWI: this build's mask for the two values above and below
+        buildConfigField 'String', 'NX_EXT_KEY', "\"${extMask(providers.gradleProperty('nxExtKey').getOrElse('').replaceAll(/[\\"\s]/, ''))}\""   // KIWI: the public key (Base64) that signs the index, masked the same way
         buildConfigField 'String', 'NX_COMMIT', "\"${commit ?: 'unknown'}\""
         buildConfigField 'String', 'NX_BRANCH', "\"${branch ?: 'unknown'}\""
         buildConfigField 'String', 'NX_DIRTY', "\"${commit ? dirty : ''}\""
@@ -402,7 +414,9 @@ android {
     buildTypes {
         debug { jniDebuggable true }
         release {
-            minifyEnabled false
+            // KIWI: -PnxHarden=true renames the game-component classes (hernandez.kiwinative.kiwi.plugin) in the release build and keeps everything else as it is (harden-rules.pro)
+            minifyEnabled providers.gradleProperty('nxHarden').getOrElse('') == 'true'
+            if (providers.gradleProperty('nxHarden').getOrElse('') == 'true') proguardFiles 'harden-rules.pro'
             debuggable !(nxLive || nxRelease)       // bring-up builds: run-as and the app's files stay reachable over adb; the release is not debuggable (KIWI: nxRelease too)
             signingConfig nxLive || nxRelease ? signingConfigs.live : signingConfigs.debug
         }

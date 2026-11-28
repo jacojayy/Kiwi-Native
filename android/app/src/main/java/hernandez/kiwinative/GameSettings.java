@@ -112,6 +112,14 @@ final class GameSettings {
                     .toggle(a, on, (b, x) -> { Edition.set(a, id, x); again.run(); });
             ed.addView(s.view);
         }
+        if (missing == null && hernandez.kiwinative.kiwi.plugin.ExtLaunch.enabled()) {   // KIWI: a game this app runs itself can start on Kiwi Core instead (the game components); the saves of the two are kept apart
+            LinearLayout core = Ui.add(content, Ui.listCard(a), 12);
+            boolean on = Prefs.extCore(a, id);
+            core.addView(new Ui.Setting(a, "\uD83E\uDDE9", "Kiwi Core", null)
+                    .value(on ? "Play starts this game on Kiwi Core. Its saves are kept apart from Kiwi Native's. Turn off to use Kiwi Native."
+                              : "Play starts this game on Kiwi Native. Turn on to use Kiwi Core instead; its saves are kept apart.")
+                    .toggle(a, on, (b, x) -> { Prefs.extCore(a, id, x); again.run(); }).view);
+        }
         shaderUpdateCard(a, content, g);
         if (!tab.equals(PERFORMANCE) && !tab.equals(GAME)) { a.gameTab(content, g, tab.equals(SAVES)); return; }
         boolean perf = tab.equals(PERFORMANCE);

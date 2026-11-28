@@ -82,6 +82,7 @@ public final class MainActivity extends Activity {
         if (!onHome()) hernandez.kiwinative.kiwi.ui.PagePlace.restore(saved, pageScroll());   // KIWI: made again (a fold, dark mode, Android ended the process): the page where it was (hernandez.kiwinative.kiwi.ui.PagePlace)
         if (saved == null) { setIntent(gated(getIntent())); fromIntent(getIntent()); if (!hernandez.kiwinative.kiwi.GameReturn.back(this, getIntent())) hernandez.kiwinative.kiwi.users.WhoPlaysActivity.appOpened(this, getIntent()); /* KIWI: Home made anew by the app's icon while a game runs (GameReturn); else, opened by the icon, "Who's playing?" first with two users or more (hernandez.kiwinative.kiwi.users) */ }   // start() reads no_pause from getIntent() too
         GpuGl.probe(this, () -> { if (!isFinishing() && settingsGame != null) gameSettingsAgain(); });   // the GPU's name and, before any readiness check, the system driver's facts for the recommendations
+        hernandez.kiwinative.kiwi.plugin.ExtLaunch.onStart(this);   // KIWI: the game components: set up on the first start, a newer bundle taken later (hernandez.kiwinative.kiwi.plugin)
         Updater.onStart(this);   // the release app: a newer release on GitHub opens the update popup (once per process start: not on a resume or a rotation)
         hernandez.kiwinative.kiwi.ctl.Ctl.attach(this);   // KIWI: control commands that waited for this screen run now (they come from hernandez.kiwinative.kiwi.ctl's own queue, never from this intent)
     }
@@ -680,7 +681,7 @@ public final class MainActivity extends Activity {
         np.topMargin = dp(8);
         c.addView(name, np);
         GameMeta.loadControl(new File(g.gameDir), Edition.control(this, g), m -> { if (m.icon != null) Ui.tileIcon(tile, m.icon); });   // with the edition switch on, program 1's icon
-        boolean other = Profile.of(g.titleId) == null;   // no profile in this APK: it cannot run here (Profile.missing says why)
+        boolean other = Profile.of(g.titleId) == null && !hernandez.kiwinative.kiwi.plugin.ExtLaunch.enabled();   // no profile in this APK: it cannot run here (Profile.missing says why); KIWI: unless the game components run it
         TextView st = other ? Ui.status(this, getString(R.string.not_supported_yet), R.color.bn_danger) : Ui.status(this, "Checking\u2026", R.color.bn_text_2);   // KIWI: shared unsupported-game label
         st.setTextSize(12);
         st.setGravity(Gravity.CENTER);
@@ -695,6 +696,11 @@ public final class MainActivity extends Activity {
             LinearLayout.LayoutParams wl = Ui.wrap();
             wl.topMargin = dp(8);
             c.addView(n, wl);
+            return c;
+        }
+        if (Profile.of(g.titleId) == null || hernandez.kiwinative.kiwi.plugin.ExtLaunch.enabled() && Prefs.extCore(this, g.titleId)) {   // KIWI: a title the game components run: nothing of the primary pack applies, the chip plays it
+            st.setText("Ready");
+            st.setOnClickListener(v -> launch(g));
             return c;
         }
         // The action a state needs (check sets its label and click); it is never shown as a button: the state chip runs it
@@ -1184,6 +1190,7 @@ public final class MainActivity extends Activity {
         String id, name, error;   // error: why it cannot be added (unreadable, no profile in this APK), in a sentence
         String plain;             // an NSP this app does not read (Nsp.Refused): what to tell the player; error is then the technical detail
         boolean unsupported;      // no profile in this APK
+        boolean extended;         // KIWI: no profile in this APK, and the game components run it
         boolean dump;             // a dump Prepare starts from (Pack.isDump)
         PackFind.Found pack;      // a pack that plays now or after the automatic shader update (Folders.find), null: none
         DumpLayout.Found found;   // without a pack: the version Prepare would start from, or why it cannot (DumpLayout.find)
@@ -1218,6 +1225,7 @@ public final class MainActivity extends Activity {
                     continue;
                 }
                 String why = Profile.missing(k.id, single ? null : g.getName());
+                if (why != null && hernandez.kiwinative.kiwi.plugin.ExtLaunch.enabled()) { k.extended = true; continue; }   // KIWI: the game components run it: no pack, no Prepare
                 if (why != null) { k.unsupported = true; k.error = why; continue; }
                 k.name = Profile.of(k.id).name;
                 k.dump = Pack.isDump(g);
@@ -1246,6 +1254,7 @@ public final class MainActivity extends Activity {
                 else error(k.error);
                 return;
             }
+            if (k.extended) { cardFor(k.game, k.id); Toast.makeText(this, "Added " + k.name, Toast.LENGTH_SHORT).show(); return; }   // KIWI: the game components run it
             askReplace(k.name, k.game, k.others, replace -> {
                 if (k.pack != null) { addWithPack(k.game, k.id, k.pack.dir, replace); return; }
                 if (replace != null) removeEntries(replace);   // the user chose this dump: the other's card goes now (nothing is deleted), this one's comes with its pack
@@ -1271,6 +1280,7 @@ public final class MainActivity extends Activity {
         }
         List<String> ok = new ArrayList<>(), unsupported = new ArrayList<>(), prepare = new ArrayList<>(), noPack = new ArrayList<>(), failed = new ArrayList<>(), twice = new ArrayList<>();
         for (Pick k : picks) {
+            if (k.extended) { cardFor(k.game, k.id); ok.add(k.name); continue; }   // KIWI: the game components run it
             if (k.unsupported) { unsupported.add(k.game.getName() + " (" + k.id + ")"); continue; }
             if (k.error != null) { failed.add(k.plain != null ? k.game.getName() + ": " + k.plain : k.error); continue; }
             if (k.pack != null) {
@@ -1335,7 +1345,7 @@ public final class MainActivity extends Activity {
         List<Integer> same = GameList.matches(list, id, game.getPath(), Game.key(game.getPath(), id), Game::key);
         if (!same.isEmpty()) return list.get(same.get(0));
         Profile p = Profile.of(id);
-        Game g = Game.put(this, new Game(id, p == null ? id : p.name, game.getPath(), AppStorage.pack(this, id).getPath()));
+        Game g = Game.put(this, new Game(id, p == null ? hernandez.kiwinative.kiwi.plugin.ExtLaunch.nameFor(game, id) : p.name, game.getPath(), AppStorage.pack(this, id).getPath()));   // KIWI: no profile: the file's name
         refresh();
         return g;
     }
@@ -1457,7 +1467,12 @@ public final class MainActivity extends Activity {
             return;
         }
         String why = Profile.missing(g.titleId, g.name);
-        if (why != null) { error(why); return; }
+        if (why != null) {   // KIWI: a title this app has no profile for runs on the game components when this build has them (hernandez.kiwinative.kiwi.plugin.ExtLaunch)
+            if (hernandez.kiwinative.kiwi.plugin.ExtLaunch.enabled()) { startExtended(g); return; }   // KIWI
+            error(why);
+            return;
+        }
+        if (hernandez.kiwinative.kiwi.plugin.ExtLaunch.enabled() && Prefs.extCore(this, g.titleId)) { startExtended(g); return; }   // KIWI: this game is set to start on Kiwi Core (Game settings)
         if (SaveUi.busy(g.titleId)) { error("A save backup or restore of " + g.name + " is still working: Play waits for it."); return; }
         if (PackUi.busy(g.titleId)) { error("An export or import of " + g.name + "'s pack is still working: Play waits for it."); return; }
         File gd = new File(g.gameDir);
@@ -1592,6 +1607,14 @@ public final class MainActivity extends Activity {
         }
         startWithDriver(g);
         // KIWI end
+    }
+
+    /** KIWI: starts a title without a profile on the game components, with the bookkeeping a start keeps (the played-last time, the way back to the game) */
+    private void startExtended(Game g) {
+        Game.touch(this, g);
+        File save = UserSaves.save(this, g);
+        hernandez.kiwinative.kiwi.GameReturn.remember(this, g.titleId, g.name, g.gameDir, g.packDir);
+        hernandez.kiwinative.kiwi.plugin.ExtLaunch.start(this, g.titleId, g.name, g.gameDir, save == null ? null : new File(save, "core").getPath());   // KIWI: its own folder inside the save folder
     }
 
     private void startWithDriver(Game g) {   // KIWI: the existing launch continues after the driver choice

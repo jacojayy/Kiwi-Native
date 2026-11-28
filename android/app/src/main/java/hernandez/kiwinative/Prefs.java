@@ -48,6 +48,10 @@ final class Prefs {
     // takes the default (the main screen's Settings, global). DKB with nothing of its own set runs exactly as before ----
     static String gameKey(String key, String titleId) { return key + "@" + titleId; }
     /** Rumble (Rumble.java): the main screen's default (on), then each game's own */
+    /** KIWI: a game this app has a profile for that Play starts on Kiwi Core (the game components) instead of Kiwi Native; per game, off by default */
+    static boolean extCore(Context c, String titleId) { return of(c).getBoolean(gameKey("ext_core", titleId), false); }
+    static void extCore(Context c, String titleId, boolean on) { of(c).edit().putBoolean(gameKey("ext_core", titleId), on).commit(); }
+
     static boolean rumble(Context c) { return of(c).getBoolean("rumble", true); }
     static void rumbleDefault(Context c, boolean on) { of(c).edit().putBoolean("rumble", on).commit(); }
     static boolean rumble(Context c, String titleId) { return of(c).getBoolean(gameKey("rumble", titleId), rumble(c)); }
