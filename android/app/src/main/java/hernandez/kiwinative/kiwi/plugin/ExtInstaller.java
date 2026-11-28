@@ -24,7 +24,7 @@ import java.util.List;
  * Sets up the game components (the add-on) on the first start and keeps them current: asks the release index (BuildConfig.NX_EXT_SOURCE, -PnxExtSource), downloads
  * the bundle when the index has a newer one than is installed (resumable, a free-space check, on Wi-Fi or another unmetered network unless the caller needs it
  * now), checks its sha256 against the index and installs it (PluginStore). One run at a time; callers that arrive meanwhile join it. A phone that is offline or on a
- * metered network with the components already installed just keeps them. The index is asked at most every 12 hours.
+ * metered network with the components already installed just keeps them. The index is asked at most every 3 hours.
  */
 public final class ExtInstaller {
     private ExtInstaller() {}
@@ -39,7 +39,7 @@ public final class ExtInstaller {
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static final List<Listener> LISTENERS = new ArrayList<>();
     private static boolean running;
-    private static final long CHECK_EVERY_MS = 12L * 3600 * 1000;
+    private static final long CHECK_EVERY_MS = 3L * 3600 * 1000;
     private static final int MAX_INDEX = 64 * 1024;
 
     /** Whether this build says where the components come from and which key signs them (-PnxExtSource=<https URL of the release index>, -PnxExtKey=<public key>) */
@@ -85,8 +85,9 @@ public final class ExtInstaller {
         File root = root(app);
         PluginStore.Installed have = PluginStore.current(root);
         SharedPreferences p = app.getSharedPreferences("ext", Context.MODE_PRIVATE);
-        long now = System.currentTimeMillis(), checked = p.getLong("checked", 0);
-        if (have != null && checked <= now && now - checked < CHECK_EVERY_MS) return;
+        long now = System.currentTimeMillis(), checked = p.getLong("checked", 0), appVersion = appVersion(app);
+        // asked at most every 3 hours, and at once after the app itself was updated (a new app may want a newer bundle)
+        if (have != null && checked <= now && now - checked < CHECK_EVERY_MS && p.getLong("app", -1) == appVersion) return;
         Boolean metered = metered(app);
         if (metered == null) {
             if (have != null) return;
@@ -96,13 +97,12 @@ public final class ExtInstaller {
         byte[] indexBytes = fetchBytes(new URL(source()));
         PluginSignature.verify(indexBytes, fetchBytes(new URL(source() + ".sig")), key());   // before a byte of the index is read as data
         PluginIndex ix = PluginIndex.parse(new String(indexBytes, java.nio.charset.StandardCharsets.UTF_8));
-        p.edit().putLong("checked", now).apply();
+        p.edit().putLong("checked", now).putLong("app", appVersion).apply();
         if (!supportsAbi(ix.abi)) {
             if (have != null) return;
             throw new IOException("The game components are not available for this phone.");
         }
         if (have != null && !ix.newerThan(have.version)) return;
-        long appVersion = appVersion(app);
         if (ix.minApp > appVersion) {
             if (have != null) return;
             throw new IOException("The game components need a newer version of this app.");
