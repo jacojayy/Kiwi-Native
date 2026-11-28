@@ -35,7 +35,7 @@ The app is called **Kiwi Native** and its Android package is `hernandez.kiwinati
 
 <!-- KIWI begin: the Supported games table, written by kiwi/scripts/games_catalog.py from kiwi/games.tsv, kiwi/release-titles.txt and the profiles. Edit kiwi/games.tsv, not this table -->
 
-Kiwi Native 0.1.9 includes 87 games. The Companion column shows whether a game appears in the Eden Duo Companions catalog, and the Contributor column the community members who brought a game to Kiwi Native. Updates are shown as version numbers or numeric update IDs.
+Kiwi Native 0.1.9 includes 88 games. The Companion column shows whether a game appears in the Eden Duo Companions catalog, and the Contributor column the community members who brought a game to Kiwi Native. Updates are shown as version numbers or numeric update IDs.
 
 | Game | Title ID | Game update | Companion | Contributor |
 |---|---|---|---|---|
@@ -126,6 +126,7 @@ Kiwi Native 0.1.9 includes 87 games. The Companion column shows whether a game a
 | CRISIS CORE –FINAL FANTASY VII– REUNION | `01004BC0166CC000` | 1.0.0 | No | ⭐<br><a href="https://github.com/tapionallanaire"><img src="https://img.shields.io/badge/tapionallanaire-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="tapionallanaire"></a> |
 | Batman: Arkham Knight | `0100ACD0163D0000` | 1.0.5 | No | ⭐<br><a href="https://github.com/tapionallanaire"><img src="https://img.shields.io/badge/tapionallanaire-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="tapionallanaire"></a> |
 | OCTOPATH TRAVELER | `010057D006492000` | 1.0.5 | No | ⭐<br><a href="https://github.com/Alliance-Sky"><img src="https://img.shields.io/badge/Alliance--Sky-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Alliance-Sky"></a> |
+| Torchlight II | `010090400D366000` | 1.0.5 | No |  |
 
 <!-- KIWI end: the Supported games table -->
 

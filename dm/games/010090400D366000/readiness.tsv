@@ -1,0 +1,6 @@
+# KIWI: Torchlight II (010090400D366000) Android readiness requirements.
+# A pack made from 1.0.5 (v327680) on a PC: 64 shaders, 74 modules, all valid for spirv-val. Not run on a phone yet.
+status	bring-up
+
+# Shader library capabilities (dm/tools/library_caps.py on the v-c1eff1d2d8c1 library: 64 modules; 28 vertex, 32 pixel, 4 compute):
+required	feature.shaderDrawParameters	1	Shader draw parameters: all 28 vertex modules read them

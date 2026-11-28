@@ -3356,3 +3356,20 @@ Search button for the card. Tests: `dm/host/tests` `make kiwi-memsearch`, `dm/to
 
 Kiwi' own files, no marker: `dm/kiwi/kiwi_memsearch.{c,h}`, `dm/host/tests/t_kiwi_memsearch.c`, `MemSearchBridge.java`, `kiwi/memsearch/*`, `kiwi/plugin/CoreMemSearch.java`,
 `pis_search.xml`. Upstream candidate: no (a tool for cheating in single player games, the launcher's own panel).
+
+### Torchlight II, provisional (2026-11-28)
+
+A new profile, not an upstream one. The survey found SDK 8.2.0, Torchlight's own PAK data and 64 GLSLC outputs in `PROGRAMS/*.NVN` (28 vertex, 32 pixel, 4 compute). The PC-side import, Android rewrite, split and Vulkan library succeed: 74 modules, every one valid for `spirv-val`, a 0.7 MB library and a 58.4 MiB pack. No phone run yet, so `readiness.tsv` is `bring-up`. The rewrite needed one general jump-table form: the `add`'s base is a copy of the table base while the load indexes the original (`mov x0,x18; ldrsw x18,[x18,x13,lsl #2]; add x18,x18,x0`), and `patch_nso.py`'s `jump_offsets` now reads through the original. The game is on the release list as a provisional title.
+
+| File | Hunks | Change | Marker |
+|---|---|---|---|
+| `dm/tools/patch_nso.py` | 1 | `jump_offsets` recognizes an add base copied from the table base | `KIWI(upstream-candidate)` |
+| `docs/reference/rewriter.md` | 1 | the new jump-table section | `KIWI` |
+| `dm/games/010090400D366000/game.tsv` | new file | the provisional profile | `# KIWI:` header |
+| `dm/games/010090400D366000/README.md` | new file | the game's note | `<!-- KIWI: ... -->` |
+| `dm/games/010090400D366000/readiness.tsv` | new file | `status bring-up` and the DrawParameters row | `# KIWI:` header |
+| `dm/games/README.md` | 1 | the games table row | `<!-- KIWI: ... -->` |
+| `android/app/gradle.properties` | 1 | `nxGames` gains `010090400D366000` | `# KIWI:` |
+| `dm/tools/tests/test_android_frame_rate_games.py` | 1 | Torchlight II's pinned caps | `# KIWI:` |
+
+Kiwi's own files: `kiwi/release-titles.txt`, `kiwi/games.tsv`, `kiwi/games.json`, `android/app/src/kiwi/res/raw/kiwi_games.json`, `kiwi/docs/README.github.md`, `kiwi/upstream-unmarked.txt` (the profile's generated tables); `README.md`'s table, the issue forms and `docs/agents/symptoms.md` are generated. The profile's shader tables are listed in `kiwi/upstream-unmarked.txt`.
