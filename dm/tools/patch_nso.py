@@ -936,6 +936,16 @@ def jump_offsets(insl, j, copy_first=False, far_base=False, forward_base=False):
     if not add: return None
     _, t, rb = add.op_str.split(', ')   # t = the loaded entry, rb = the table base
     ld = next((p for p in reversed(ctx) if p.mnemonic == 'ldrsw' and re.fullmatch(rf'{t}, \[{rb}, x(\d+), lsl #2\]', p.op_str)), None)
+    if not ld:
+        # KIWI(upstream-candidate): the add's base is a copy of the table base the load indexed (Torchlight II 1.0.5 main+0x19e0a6c:
+        # adrp x18 + add x18,x18,#0x118; mov x0,x18; ldrsw x18,[x18,x13,lsl #2]; add x18,x18,x0). Only the add's copy differs; the load and
+        # the table's writer chain use the original, so read them from it.
+        ka = ctx.index(add)
+        mv = next((p for p in reversed(ctx[:ka]) if p.mnemonic == 'mov' and any(p.reg_name(r) == rb for r in p.regs_access()[1])), None)
+        m = re.fullmatch(rf'{rb}, (x\d+)', mv.op_str) if mv is not None else None
+        if m:
+            ld = next((p for p in reversed(ctx[:ka]) if p.mnemonic == 'ldrsw' and re.fullmatch(rf'{t}, \[{m.group(1)}, x(\d+), lsl #2\]', p.op_str)), None)
+            if ld: rb = m.group(1)
     if not ld: return None
     # GLSLC subsdk0+0x2f403c checks a masked copy instead: and w16,w18,#0x3f; cmp w16,#0xe; b.hi; ...; and x18,x18,#0x3f; ldrsw x18,[x15,x18,lsl #2]
     idx = {'w' + re.fullmatch(rf'{t}, \[{rb}, x(\d+), lsl #2\]', ld.op_str).group(1)}   # pyright: ignore[reportOptionalMemberAccess]  # ld was chosen by this match

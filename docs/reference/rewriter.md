@@ -79,6 +79,13 @@ To enroll a cut for any game's own module:
 - **Fix:** in its last pass (`far_base`), `jump_offsets` accepts `cmp xI, #N` on the index too. The earlier passes are unchanged, so modules that rewrote before come out the same.
 - **Found on:** [OCTOPATH TRAVELER](../../dm/games/010057D006492000/README.md) `main+0x1676f58` (1.0.5), the only such site in that `main`.
 
+### The add's base is a copy of the table base
+
+- **Symptom:** `jump table 19e0a6c` assertion in `patch_nso.py` on Torchlight II 1.0.5 `main`.
+- **Cause:** the table base is copied for the add while the load indexes the original: `adrp x18; add x18,x18,#0x118; mov x0,x18; ldrsw x18,[x18,x13,lsl #2]; add x18,x18,x0; br x18`. `jump_offsets` looked for the load through the add's base (`x0`), not the original (`x18`).
+- **Fix:** when the add's base has a `mov xB, xT` writer, `jump_offsets` reads the load and the table's writer chain through `xT`. It runs only where the plain form found no load, so files that rewrote before come out the same.
+- **Found on:** [Torchlight II](../../dm/games/010090400D366000/README.md) `main+0x19e0a6c`, the game's only such site.
+
 ### Index zero-extended after a 32-bit bounds check
 
 - **Symptom:** `jump table <addr>` assertion in `patch_nso.py` where the index is made with a 64-bit `and` by `0xffffffff` after the check (`cmp w8, #4; b.hi; and x18, x8, #0xffffffff; ldrsw x18, [x16, x18, lsl #2]; add x18, x18, x16; br x18`).
