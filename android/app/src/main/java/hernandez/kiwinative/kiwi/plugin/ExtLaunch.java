@@ -36,11 +36,11 @@ public final class ExtLaunch {
         ExtInstaller.ensure(a, false, ExtInstaller.installed(a) ? null : new Setup(a, null));
     }
 
-    /** Starts a title that runs on the add-on, setting the components up first when they are not installed */
-    public static void start(Activity a, String titleId, String name, String gameDir, String saveDir) {
+    /** Starts a title that runs on the add-on (driver: GpuDriver.forCore, the GPU driver of Settings; null for the phone's own), setting the components up first when they are not installed */
+    public static void start(Activity a, String titleId, String name, String gameDir, String saveDir, String[] driver) {
         Runnable go = () -> a.startActivity(new Intent(a, ExtActivity.class).putExtra(ExtActivity.TITLE, titleId).putExtra(ExtActivity.NAME, name)
                 .putExtra(ExtActivity.GAME, gameDir).putExtra(ExtActivity.SAVE, saveDir)
-                .putExtra(ExtActivity.SETTINGS, CoreSettings.lines(a)));   // Settings › Kiwi Core, as the player set it now
+                .putExtra(ExtActivity.SETTINGS, CoreSettings.lines(a)).putExtra(ExtActivity.DRIVER, driver));   // Settings › Kiwi Core, as the player set it now
         // The player asked for this game, so the components are as current as the release index says, on mobile data too (the index is asked at most every 3 hours and a
         // run with nothing newer downloads nothing): a phone with no Wi-Fi would otherwise keep the first version it got, whatever was fixed since
         ExtInstaller.ensure(a, true, new Setup(a, go));

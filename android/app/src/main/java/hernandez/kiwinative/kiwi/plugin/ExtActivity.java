@@ -31,7 +31,7 @@ import hernandez.kiwinative.kiwi.memsearch.MemSearchTab;
  * from a clean one. The title's saves go to the folder the launcher passes (the one its Saves page shows).
  */
 public final class ExtActivity extends Activity implements SurfaceHolder.Callback {
-    static final String TITLE = "title_id", NAME = "name", GAME = "game", SAVE = "save", SETTINGS = "settings";
+    static final String TITLE = "title_id", NAME = "name", GAME = "game", SAVE = "save", SETTINGS = "settings", DRIVER = "driver";
     private static final int[] AXES = {MotionEvent.AXIS_X, MotionEvent.AXIS_Y, MotionEvent.AXIS_Z, MotionEvent.AXIS_RZ, MotionEvent.AXIS_HAT_X, MotionEvent.AXIS_HAT_Y,
             MotionEvent.AXIS_LTRIGGER, MotionEvent.AXIS_RTRIGGER, MotionEvent.AXIS_BRAKE, MotionEvent.AXIS_GAS};
 
@@ -139,6 +139,11 @@ public final class ExtActivity extends Activity implements SurfaceHolder.Callbac
             if (!data.isDirectory() && !data.mkdirs()) return "The working folder cannot be made.";
             String keyError = shareKeys(data);
             if (keyError != null) return keyError;
+            String[] driver = getIntent().getStringArrayExtra(DRIVER);   // the GPU driver of Settings (a custom one such as Turnip); none: the phone's own
+            if (driver != null && driver.length == 3) {
+                try { ExtNative.setGpuDriver(driver[0], driver[1], driver[2]); }
+                catch (UnsatisfiedLinkError e) { android.util.Log.w("nxnative", "game components: no driver call in this library: " + e); }   // a library from before it: the phone's own driver
+            }
             String lines = getIntent().getStringExtra(SETTINGS);
             if (lines != null && !lines.isEmpty()) {
                 try { ExtNative.applySettings(lines); }

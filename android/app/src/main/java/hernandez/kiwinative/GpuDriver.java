@@ -96,6 +96,20 @@ final class GpuDriver {
         return null;
     }
 
+    /**
+     * The driver a game starts with on Kiwi Core, as its library takes it: {the folder with the adrenotools hook libraries, the driver's folder, its library's name}; null for the
+     * phone's own driver. The same choice as the host's (selected: the game's own pick, else the one recommended here, else the default in Settings). The hook libraries are
+     * the ones this APK carries (beside libnxhost.so: they stay in the APK, so the folder is the APK's lib folder as the linker names it, "base.apk!/lib/<abi>/")
+     */
+    static String[] forCore(Context c, String titleId) {
+        Info i = selected(c, titleId);
+        if (i == null || i.library.isEmpty()) return null;
+        File extracted = new File(c.getApplicationInfo().nativeLibraryDir);
+        String hooks = new File(extracted, "libhook_impl.so").isFile() ? extracted.getPath() + "/"
+                : c.getApplicationInfo().sourceDir + "!/lib/" + android.os.Build.SUPPORTED_ABIS[0] + "/";
+        return new String[] {hooks, i.dir.getPath() + "/", i.library};
+    }
+
     /** The host's switch for a run of a game (before env.txt, whose lines win) and a line for the log */
     static String env(Context c, String titleId, List<String> env) {
         Info i = selected(c, titleId);

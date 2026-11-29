@@ -1620,7 +1620,7 @@ public final class MainActivity extends Activity {
         Game.touch(this, g);
         File save = UserSaves.save(this, g);
         hernandez.kiwinative.kiwi.GameReturn.remember(this, g.titleId, g.name, g.gameDir, g.packDir);
-        hernandez.kiwinative.kiwi.plugin.ExtLaunch.start(this, g.titleId, g.name, file, save == null ? null : new File(save, "core").getPath());   // KIWI: its own folder inside the save folder
+        hernandez.kiwinative.kiwi.plugin.ExtLaunch.start(this, g.titleId, g.name, file, save == null ? null : new File(save, "core").getPath(), GpuDriver.forCore(this, g.titleId));   // KIWI: its own folder inside the save folder
     }
 
     /** KIWI: whether a file name is one Kiwi Core reads (lower case, as the loader reads extensions) */

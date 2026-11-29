@@ -27,6 +27,11 @@ public final class ExtNative {
      * before this call has none: it throws UnsatisfiedLinkError, and the title starts with the library's own defaults. No ABI bump: nothing else in the handshake changed
      */
     public static native int applySettings(String lines);
+    /**
+     * The GPU driver to draw with (Settings › GPU driver): hookDir holds the adrenotools hook libraries, driverDir the driver's folder (with its trailing slash) and library
+     * its .so; called before {@link #boot}. Without a call the library uses the phone's own driver. A library made before this call has none: UnsatisfiedLinkError
+     */
+    public static native void setGpuDriver(String hookDir, String driverDir, String library);
     /** The window to draw into (null, 0, 0 when it is gone) */
     public static native void setSurface(Surface surface, int width, int height);
     public static native void input(int kind, int pad, int code, int value, float x, float y);
