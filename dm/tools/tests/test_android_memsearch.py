@@ -30,6 +30,14 @@ class Wiring(unittest.TestCase):
         self.assertIn('nxhost_*;', (REPO / 'android/host/libnxhost.map').read_text())
         self.assertIn('dm/kiwi/kiwi_memsearch.c', (REPO / 'android/host/CMakeLists.txt').read_text())
 
+    def test_host_symbols_are_visible(self):
+        # the host is built with -fvisibility=hidden, so a function without default visibility is not in libnxhost.so whatever libnxhost.map says: the first build had none
+        h = (REPO / 'dm/kiwi/kiwi_memsearch.h').read_text()
+        self.assertIn('__attribute__((visibility("default")))', h)
+        for f in CALLS:
+            self.assertRegex(h, rf'MS_API [\w *]+ nxhost_memsearch_{f}\(', f'{f} is exported')
+        self.assertIn('-fvisibility=hidden', (REPO / 'android/host/CMakeLists.txt').read_text())
+
     def test_native_declarations_match_the_jni(self):
         n = (JAVA / 'Native.java').read_text()
         launch = (REPO / 'android/app/src/main/cpp/nxlaunch.c').read_text()
