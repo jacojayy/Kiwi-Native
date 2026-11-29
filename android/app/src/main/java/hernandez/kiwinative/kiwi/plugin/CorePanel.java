@@ -64,6 +64,8 @@ public final class CorePanel extends FrameLayout {
         void stop();
         /** The overlay's settings changed */
         void hudChanged();
+        /** The on-screen controls' mode or opacity changed */
+        void controlsChanged();
     }
 
     private static final String[] TABS = {"Performance", "Display", "Search", "Controls", "General"};
@@ -91,6 +93,8 @@ public final class CorePanel extends FrameLayout {
     private ImageView cover, pauseIcon;
     private Spark spark;
     private View edge;
+    /** Run when the panel opens (the on-screen controls let go of what they hold) */
+    public Runnable onOpen;
     private boolean open, paused, pendingStop;
     private int tab;                  // the tab shown
     private String section;           // a Kiwi Core settings section open in Performance, else null
@@ -128,6 +132,7 @@ public final class CorePanel extends FrameLayout {
     public void open() {
         if (open) return;
         open = true;
+        if (onOpen != null) onOpen.run();
         setVisibility(VISIBLE);
         bringToFront();
         edge.setVisibility(GONE);
@@ -661,6 +666,20 @@ public final class CorePanel extends FrameLayout {
     // ---- Controls ----
 
     private void controls() {
+        head("On-screen controls");
+        LinearLayout oc = card();
+        LinearLayout mode = stackRow(oc);
+        mode.addView(small("Show"));
+        mode.addView(chips(CoreControls.modes(), CorePanelPrefs.controlsMode(act), k -> { CorePanelPrefs.controlsMode(act, k); host.controlsChanged(); showTab(3); }));
+        LinearLayout op = stackRow(oc);
+        TextView ol = text("Opacity  " + CorePanelPrefs.controlsOpacity(act) + " %", 13, Look.TEXT, true);
+        op.addView(ol);
+        SeekBar os = seek(16, (CorePanelPrefs.controlsOpacity(act) - 20) / 5);
+        os.setOnSeekBarChangeListener(new Changed() {
+            @Override public void onProgressChanged(SeekBar b, int p, boolean user) { ol.setText("Opacity  " + (20 + p * 5) + " %"); if (user) { CorePanelPrefs.controlsOpacity(act, 20 + p * 5); host.controlsChanged(); } }
+        });
+        op.addView(os);
+        note("Auto shows them while no controller is connected. A touch outside the buttons goes to the game as its touchscreen.");
         head("Controllers");
         LinearLayout card = card();
         List<String> pads = new ArrayList<>();

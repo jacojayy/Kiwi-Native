@@ -49,6 +49,7 @@ public final class ExtActivity extends Activity implements SurfaceHolder.Callbac
     private FrameLayout root;   // the surface, and over it the fps counter, the panel and Memory search's card
     private CorePanel panel;
     private CoreHud hud;
+    private CoreControls controls;
     private boolean userPaused;   // the panel's Pause: the title stays paused through a return from the background
     private boolean perfOk = true;
     private final Handler ui = new Handler(Looper.getMainLooper());
@@ -87,6 +88,9 @@ public final class ExtActivity extends Activity implements SurfaceHolder.Callbac
         if (driver != null && driver.length == 3 && driver[2] != null) hud.driver(driver[2].replaceAll("(?i)\\.so$", "").replaceAll("^lib", ""));
         root.addView(hud, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         hud.redraw();
+        controls = new CoreControls(this);   // under the panel and its edge strip, over the picture
+        root.addView(controls, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        controls.refresh();
         panel = new CorePanel(this, title, getIntent().getStringExtra(NAME), quick, search, new CorePanel.Host() {
             @Override public boolean togglePause() {
                 userPaused = !userPaused;
@@ -100,7 +104,9 @@ public final class ExtActivity extends Activity implements SurfaceHolder.Callbac
             @Override public void shareLog() { shareNewestLog(); }
             @Override public void stop() { finish(); }
             @Override public void hudChanged() { hud.redraw(); }
+            @Override public void controlsChanged() { controls.refresh(); }
         });
+        panel.onOpen = () -> controls.releaseAll();
         root.addView(panel, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         root.addView(panel.edge(), new FrameLayout.LayoutParams(Math.round(20 * dp), Math.round(140 * dp), Gravity.START | Gravity.CENTER_VERTICAL));
         ui.postDelayed(perf, 1000);
@@ -111,6 +117,7 @@ public final class ExtActivity extends Activity implements SurfaceHolder.Callbac
     /** Once a second: the game's frame rate to the counter and the panel (nothing is read while the counter is off and the panel is closed) */
     private final Runnable perf = new Runnable() {
         @Override public void run() {
+            if (controls != null) controls.refresh();   // a controller connected or taken away
             if (booted && perfOk) {
                 try {
                     double[] r = ExtNative.perfStats();

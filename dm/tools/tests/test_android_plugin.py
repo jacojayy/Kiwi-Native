@@ -73,6 +73,17 @@ class Wiring(unittest.TestCase):
         self.assertNotIn('"gpu"', prefs, 'the library reports no GPU line')
 
 
+    def test_core_controls_are_wired(self):
+        act = (PLUGIN / 'ExtActivity.java').read_text(encoding='utf-8')
+        self.assertIn('new CoreControls(this)', act)
+        self.assertIn('panel.onOpen = () -> controls.releaseAll();', act, 'the controls let go when the panel opens')
+        ctl = (PLUGIN / 'CoreControls.java').read_text(encoding='utf-8')
+        for key in ('KEY_A = 97', 'KEY_B = 96', 'KEY_X = 100', 'KEY_Y = 99', 'KEY_ZR = 105', 'KEY_PLUS = 108'):
+            self.assertIn(key, ctl, 'the key codes the library maps (ext_entry.cpp MapKey)')
+        self.assertIn('AXIS_Z = 11, AXIS_RZ = 14', ctl)
+        panel = (PLUGIN / 'CorePanel.java').read_text(encoding='utf-8')
+        self.assertIn('"On-screen controls"', panel)
+
     def test_native_sheet_is_wired(self):
         j = APP / 'main/java/hernandez/kiwinative'
         sheet = (j / 'kiwi/ingame/KiwiSheet.java').read_text(encoding='utf-8')

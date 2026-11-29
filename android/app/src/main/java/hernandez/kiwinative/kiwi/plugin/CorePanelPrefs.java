@@ -62,6 +62,12 @@ public final class CorePanelPrefs {
     public static int scale(Context c) { return Math.max(70, Math.min(160, p(c).getInt("scale", 100))); }
     public static void scale(Context c, int v) { p(c).edit().putInt("scale", Math.max(70, Math.min(160, v))).apply(); }
 
+    /** The on-screen controls (CoreControls): Auto (shown while no controller is connected), On, Off; and how opaque they are in percent, 20 to 100 */
+    public static int controlsMode(Context c) { return clamp(p(c).getInt("controls", CoreControls.AUTO), 3); }
+    public static void controlsMode(Context c, int v) { p(c).edit().putInt("controls", clamp(v, 3)).apply(); }
+    public static int controlsOpacity(Context c) { return Math.max(20, Math.min(100, p(c).getInt("controls_opacity", 60))); }
+    public static void controlsOpacity(Context c, int v) { p(c).edit().putInt("controls_opacity", Math.max(20, Math.min(100, v))).apply(); }
+
     /** The panel's width and text: 0 small, 1 medium, 2 large */
     public static int panelSize(Context c) { return clamp(p(c).getInt("panel_size", 1), SIZES.length); }
     public static void panelSize(Context c, int v) { p(c).edit().putInt("panel_size", clamp(v, SIZES.length)).apply(); }
