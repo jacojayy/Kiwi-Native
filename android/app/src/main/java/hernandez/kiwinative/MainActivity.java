@@ -51,7 +51,7 @@ public final class MainActivity extends Activity {
     private View accessCard;
     private KiwiBackgroundView bananas;   // the drifting bananas behind the screen
     private TextView poppedText;   // Settings › About: "Bananas Popped: n" (null when Settings is not shown)
-    private Ui.Setting overlayRow, resRow, capRow, upsRow, sharpRow, drsRow, lsfgRow, gpuRow, updateRow, timeRow;
+    private Ui.Setting overlayRow, modeRow, resScaleRow, resRow, capRow, upsRow, sharpRow, drsRow, lsfgRow, gpuRow, updateRow, timeRow;
     private boolean resumed, settingsPage;
     private boolean advancedOpen;   // the Advanced page (AdvancedPage) is open over Settings or a game's page
     private String advancedTitleId, advancedName;   // its game (null: Settings' page for every game)
@@ -372,13 +372,17 @@ public final class MainActivity extends Activity {
                 .setNegativeButton("Cancel", null).show());
         padPanel.value(padPanelLabel(Prefs.panelPad(this)));
         ctl.addView(padPanel.view);
+        modeRow = new Ui.Setting(this, "🎚️", "Mode", v -> GraphicsMode.choose(this, this::refreshSettings)).chevron(this);   // KIWI: Speed, Normal or Quality (GraphicsMode)
+        modeRow.value(GraphicsMode.label(this));
+        perf.addView(modeRow.view);
         resRow = new Ui.Setting(this, "🖼️", "Resolution", v -> gameRes()).chevron(this);
         perf.addView(resRow.view);
         if (!Profile.anyResolution()) resRow.view.setVisibility(View.GONE);   // no game of this APK has a window_fn or graphics_scale lever: the default would do nothing
         capRow = new Ui.Setting(this, "⏱️", "Frame rate cap", v -> fpsCap()).chevron(this);
         perf.addView(capRow.view);
         perf.addView(ScreenMode.defaultRow(this).view);   // KIWI: Console mode's default for every game
-        perf.addView(ResScale.defaultRow(this).view);   // KIWI: Resolution scale's default for every game
+        resScaleRow = ResScale.defaultRow(this);   // KIWI: Resolution scale's default for every game
+        perf.addView(resScaleRow.view);
         ctl.addView(new Ui.Setting(this, "📳", "Rumble", null).toggle(this, Prefs.rumble(this), (b, on) -> Prefs.rumbleDefault(this, on))
                 .value("On the controller, or the phone without one").view);
         perf.addView(new Ui.Setting(this, "🚀", "Use fast cores", null).toggle(this, Prefs.pinThreads(this), (b, on) -> Prefs.pinThreadsDefault(this, on))
@@ -484,6 +488,8 @@ public final class MainActivity extends Activity {
         for (String[] it : Overlay.ITEMS) if (Prefs.overlayItem(this, it[0])) n++;
         overlayRow.value(ov ? "On · " + n + " of " + Overlay.ITEMS.length + " items" : "Off");
         resRow.value(resLabel());
+        if (modeRow != null) modeRow.value(GraphicsMode.label(this));   // KIWI: Mode, and the rows it sets
+        if (resScaleRow != null) resScaleRow.value(ResScale.label(this));
         capRow.value(capLabel(Prefs.fpsCap(this)));
         upsRow.value(GameUpscaler.MODES[GameUpscaler.mode(this)]);
         sharpRow.value(GameUpscaler.sharpName(GameUpscaler.sharp(this)));

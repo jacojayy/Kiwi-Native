@@ -71,6 +71,38 @@ public final class CoreSettings {
         return s.toString();
     }
 
+    // ---- Mode: five settings set in one tap ----
+
+    public static final int SPEED = 0, NORMAL = 1, QUALITY = 2;
+    public static final String[] MODE_NAMES = {"Speed", "Normal", "Quality"};
+    public static final String[] MODE_WORDS = {"Lighter settings for phones that are less powerful", "Kiwi Core's own settings", "A sharper picture for phones that are powerful"};
+    /** The settings a mode sets, with the value Speed and Quality give them (Normal gives each its default: nothing is stored) */
+    private static final String[][] MODE_VALUES = {
+            {"resolution_setup", "2", "6"}, {"scaling_filter", "1", "2"}, {"anti_aliasing", "0", "1"}, {"gpu_accuracy", "0", "1"}, {"use_asynchronous_shaders", "true", "false"}};
+
+    /** Sets the five settings of a mode (Normal puts them back to their defaults); every one can still be changed on its own after */
+    public static void applyMode(Context c, int mode) {
+        SharedPreferences.Editor e = prefs(c).edit();
+        for (String[] m : MODE_VALUES) {
+            if (mode == NORMAL) e.remove(m[0]); else e.putString(m[0], m[mode == SPEED ? 1 : 2]);
+        }
+        e.commit();
+    }
+
+    /** The mode the settings are in now, -1 when they were set by hand to something else */
+    public static int mode(Context c) {
+        for (int mode = SPEED; mode <= QUALITY; mode++) {
+            boolean all = true;
+            for (String[] m : MODE_VALUES) {
+                String stored = get(c, m[0]), def = CoreSettingsCatalog.defaultOf(m[0]);
+                boolean at = mode == NORMAL ? stored == null || stored.equals(def) : m[mode == SPEED ? 1 : 2].equals(stored != null ? stored : def);
+                all &= at;
+            }
+            if (all) return mode;
+        }
+        return -1;
+    }
+
     /** The row's line in Settings: how many are changed */
     public static String summary(Context c) {
         int n = changed(c, null);

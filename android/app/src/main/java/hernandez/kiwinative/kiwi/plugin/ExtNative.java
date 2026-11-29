@@ -27,6 +27,14 @@ public final class ExtNative {
      * before this call has none: it throws UnsatisfiedLinkError, and the title starts with the library's own defaults. No ABI bump: nothing else in the handshake changed
      */
     public static native int applySettings(String lines);
+
+    // Quick save and load (ExtActivity's Save and Load buttons). Both wait for a moment the game can be loaded back from: call them off the main thread. A library made before
+    // them throws UnsatisfiedLinkError, and the buttons are not shown. quickSave: 1 saved, 0 failed, 2 no safe moment, 3 no space. quickLoad: 1 loaded, 0 nothing to load,
+    // 2 something changed since that cannot be undone, 3 no safe moment, 4 the game is still loading, 5 nothing saved in this run, 6 the game moved past the save.
+    // quickSlots: how many saves are kept
+    public static native int quickSave();
+    public static native int quickLoad();
+    public static native int quickSlots();
     /**
      * The GPU driver to draw with (Settings › GPU driver): hookDir holds the adrenotools hook libraries, driverDir the driver's folder (with its trailing slash) and library
      * its .so; called before {@link #boot}. Without a call the library uses the phone's own driver. A library made before this call has none: UnsatisfiedLinkError

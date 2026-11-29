@@ -58,6 +58,7 @@ public final class ExtActivity extends Activity implements SurfaceHolder.Callbac
             finish();
         } else {
             addSearchButton(getIntent().getStringExtra(TITLE));
+            addStateButtons();
         }
     }
 
@@ -89,6 +90,85 @@ public final class ExtActivity extends Activity implements SurfaceHolder.Callbac
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, Math.round(32 * dp), Gravity.TOP | Gravity.START);
         lp.setMargins(Math.round(8 * dp), Math.round(8 * dp), 0, 0);
         root.addView(b, lp);
+    }
+
+    /** A small quiet pill over the picture, as Memory search's button */
+    private Button pill(String text, String description) {
+        float dp = getResources().getDisplayMetrics().density;
+        Button b = new Button(this);
+        b.setText(text);
+        b.setAllCaps(false);
+        b.setTextSize(12);
+        b.setTextColor(Look.TEXT);
+        b.setMinHeight(0);
+        b.setMinimumHeight(0);
+        b.setMinWidth(0);
+        b.setMinimumWidth(0);
+        b.setPadding(Math.round(12 * dp), 0, Math.round(12 * dp), 0);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(Look.SHEET);
+        bg.setCornerRadius(999);
+        bg.setStroke(Math.max(1, Math.round(dp)), 0x33FFFFFF);
+        b.setBackground(bg);
+        b.setAlpha(0.55f);
+        b.setContentDescription(description);
+        return b;
+    }
+
+    private boolean stateBusy;   // a save or a load is running: another tap waits for it
+
+    /**
+     * Quick save and load: two small buttons at the top right, when the library has them. A save keeps the game as it is now (as many as Settings › Kiwi Core › System › Quick
+     * saves to keep says, the oldest dropped) and a load puts the game back to the last one. Both wait for a moment the game can be loaded back from, so they run off the main thread
+     */
+    private void addStateButtons() {
+        try { ExtNative.quickSlots(); } catch (UnsatisfiedLinkError e) { return; }   // a library from before them
+        float dp = getResources().getDisplayMetrics().density;
+        Button save = pill("Save", "Quick save"), load = pill("Load", "Quick load");
+        save.setOnClickListener(v -> runState(true));
+        load.setOnClickListener(v -> runState(false));
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, Math.round(32 * dp), Gravity.TOP | Gravity.END);
+        lp.setMargins(0, Math.round(8 * dp), Math.round(8 * dp), 0);
+        FrameLayout.LayoutParams lp2 = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, Math.round(32 * dp), Gravity.TOP | Gravity.END);
+        lp2.setMargins(0, Math.round(8 * dp), Math.round(64 * dp), 0);
+        root.addView(save, lp);
+        root.addView(load, lp2);
+    }
+
+    private void runState(boolean saving) {
+        if (stateBusy) return;
+        stateBusy = true;
+        Toast.makeText(this, saving ? "Saving\u2026" : "Loading\u2026", Toast.LENGTH_SHORT).show();
+        Thread t = new Thread(() -> {
+            int r = -1;
+            try { r = saving ? ExtNative.quickSave() : ExtNative.quickLoad(); }
+            catch (UnsatisfiedLinkError e) { android.util.Log.w("nxnative", "game components: no quick state call: " + e); }
+            final String say = stateWords(saving, r);
+            runOnUiThread(() -> { stateBusy = false; Toast.makeText(this, say, Toast.LENGTH_SHORT).show(); });
+        }, "ext-quick-state");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    /** What a save or a load answered, in words (the codes are ExtNative's) */
+    static String stateWords(boolean saving, int r) {
+        if (saving) {
+            switch (r) {
+                case 1: return "Saved";
+                case 2: return "Not a safe moment to save: try again";
+                case 3: return "Not enough storage to save";
+                default: return "Could not save";
+            }
+        }
+        switch (r) {
+            case 1: return "Loaded";
+            case 2: return "Cannot load: something changed since the save";
+            case 3: return "Not a safe moment to load: try again";
+            case 4: return "The game is still loading: try again";
+            case 5: return "Nothing saved yet in this run";
+            case 6: return "The game has moved past the save";
+            default: return "Nothing to load";
+        }
     }
 
     /**

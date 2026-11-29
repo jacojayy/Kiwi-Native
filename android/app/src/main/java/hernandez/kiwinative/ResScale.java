@@ -25,6 +25,9 @@ final class ResScale {
         return 2;   // anything else stored: 1x
     }
 
+    /** The default's words, as its row shows them */
+    static String label(Context c) { return NAMES[index(global(c))]; }
+
     /** A game without the row: its profile has a render_cfg row (its own Resolution and Upscaling quality) */
     static boolean hidden(String id) { Profile p = Profile.of(id); return p != null && p.renderCfg(); }
 

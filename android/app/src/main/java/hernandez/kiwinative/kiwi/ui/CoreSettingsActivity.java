@@ -100,6 +100,10 @@ public final class CoreSettingsActivity extends Activity {
         content.addView(PUi.header(this, PUi.back(this, v -> finish()), "Kiwi Core", pill("Reset all", v -> confirmResetAll())));
         PUi.add(content, PUi.body(this, "These apply to games that start on Kiwi Core, for every game, from their next start. A setting you did not change shows its own value "
                 + "marked (default) and is not written."), 4);
+        int mode = CoreSettings.mode(this);
+        LinearLayout modeCard = PUi.add(content, PUi.listCard(this), 12);
+        modeCard.addView(withIcon(new PUi.Setting(this, "", "Mode", v -> chooseMode()).value((mode < 0 ? "Custom" : CoreSettings.MODE_NAMES[mode])
+                + "\nSpeed, Normal or Quality: the picture settings in one tap").chevron(this), "core_section_performance").view);
         LinearLayout list = PUi.add(content, PUi.listCard(this), 12);
         for (String s : CoreSettingsCatalog.SECTIONS) {
             int changed = CoreSettings.changed(this, s);
@@ -107,6 +111,15 @@ public final class CoreSettingsActivity extends Activity {
             list.addView(withIcon(new PUi.Setting(this, "", s, v -> { section = s; render(); })
                     .value(lk[2] + (changed == 0 ? "" : "\n" + changed + " changed")).chevron(this), lk[1]).view);
         }
+    }
+
+    /** Speed, Normal or Quality: resolution, filter, anti-aliasing, GPU mode and async shaders together */
+    private void chooseMode() {
+        String[] labels = new String[3];
+        for (int k = 0; k < 3; k++) labels[k] = CoreSettings.MODE_NAMES[k] + ": " + CoreSettings.MODE_WORDS[k];
+        new AlertDialog.Builder(this).setTitle("Mode")
+                .setSingleChoiceItems(labels, CoreSettings.mode(this), (d, which) -> { CoreSettings.applyMode(this, which); d.dismiss(); render(); })
+                .setNegativeButton("Cancel", null).show();
     }
 
     private void items() {

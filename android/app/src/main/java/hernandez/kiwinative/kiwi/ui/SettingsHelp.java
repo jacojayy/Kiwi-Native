@@ -42,6 +42,7 @@ public final class SettingsHelp {
         // Graphics
         put(m, "Kiwi Core", "Every setting Kiwi Core has: system, graphics, performance, audio and more. Each starts at Kiwi Core's own default and changes from the game's next start on Kiwi Core.", "Defaults");
         put(m, "GPU driver", "The Vulkan driver games run on: the phone's own, or one you installed. A game can have its own.", "System");
+        put(m, "Mode", "Speed, Normal or Quality in one tap: the resolution scale, the upscaling filter and dynamic resolution that every game starts with. Normal is the app's own settings. A game's own settings come first.", "Normal");
         put(m, "Console mode", "Docked draws as on a TV, up to 1080p. Handheld draws as on the Switch's own screen, up to 720p, which is lighter. Unset, each game uses its own mode.", "Each game's own");
         put(m, "Resolution", "The size games with a choice of their own draw at.", "Phone 1080p");
         put(m, "Resolution scale", "Draws the game's picture at a multiple of the size the game asks for. Above 1x is sharper and needs more of the GPU, below 1x is lighter. From the next start.", "1x");
