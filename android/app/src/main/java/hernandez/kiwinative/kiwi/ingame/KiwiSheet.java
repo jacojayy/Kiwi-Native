@@ -102,12 +102,11 @@ public final class KiwiSheet {
         sheet.addView(col, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
 
         col.addView(header());
-        col.addView(stats());
+        View readings = stats();
         if (game != null) {
             tilesBox = new LinearLayout(c);
             tilesBox.setOrientation(LinearLayout.VERTICAL);
             tilesBox.setPadding(dp(18), 0, dp(14), dp(2));
-            col.addView(tilesBox);
             fillTiles();
         }
         HorizontalScrollView h = new HorizontalScrollView(c);
@@ -126,6 +125,22 @@ public final class KiwiSheet {
         al.leftMargin = dp(18);
         al.bottomMargin = dp(4);
         col.addView(action, al);
+        // The header and the tabs stay; the readings, the tiles and the tab's rows scroll together (upstream's scroll gets a page around its rows), so a short landscape
+        // screen still reaches every row
+        if (rows instanceof android.widget.ScrollView && ((android.widget.ScrollView) rows).getChildCount() == 1) {
+            android.widget.ScrollView sv = (android.widget.ScrollView) rows;
+            View inner = sv.getChildAt(0);
+            sv.removeView(inner);
+            LinearLayout page = new LinearLayout(c);
+            page.setOrientation(LinearLayout.VERTICAL);
+            page.addView(readings);
+            if (tilesBox != null) page.addView(tilesBox);
+            page.addView(inner, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            sv.addView(page, new android.widget.ScrollView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        } else {
+            col.addView(readings);
+            if (tilesBox != null) col.addView(tilesBox);
+        }
         col.addView(rows, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
         sheet.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {

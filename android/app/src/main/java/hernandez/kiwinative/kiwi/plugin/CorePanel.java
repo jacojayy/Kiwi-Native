@@ -205,21 +205,25 @@ public final class CorePanel extends FrameLayout {
         sheet = shell;
         addView(shell, new LayoutParams(sheetWidth, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.START));
 
+        // The header and the tabs stay; the readings, the tiles and the tab's rows scroll together, so a short landscape screen still reaches every row
         col.addView(header());
-        col.addView(statsCard());
-        tilesBox = new LinearLayout(act);
-        tilesBox.setOrientation(LinearLayout.VERTICAL);
-        tilesBox.setPadding(px(18), 0, px(14), px(8));
-        col.addView(tilesBox);
-        fillTiles();
         col.addView(tabs());
         scroll = new ScrollView(act);
         scroll.setVerticalScrollBarEnabled(false);
         scroll.setFillViewport(false);
+        LinearLayout page = new LinearLayout(act);
+        page.setOrientation(LinearLayout.VERTICAL);
+        page.addView(statsCard());
+        tilesBox = new LinearLayout(act);
+        tilesBox.setOrientation(LinearLayout.VERTICAL);
+        tilesBox.setPadding(px(18), 0, px(14), px(8));
+        page.addView(tilesBox);
+        fillTiles();
         content = new LinearLayout(act);
         content.setOrientation(LinearLayout.VERTICAL);
         content.setPadding(px(18), px(2), px(14), px(18));
-        scroll.addView(content, new ScrollView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        page.addView(content, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        scroll.addView(page, new ScrollView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         col.addView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         showTab(tab);
 
