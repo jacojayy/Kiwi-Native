@@ -44,7 +44,7 @@ import java.util.Locale;
  * readable width, centered on a wide window. The activity handles rotation itself (configChanges), so a size change builds the page again (onConfigurationChanged).
  */
 public final class MainActivity extends Activity {
-    private static final int PICK_GAME = 1, PICK_PACK = 2, PICK_DLL = 3, PICK_DRIVER = 4, PICK_NUP = 5, PICK_NUP_HERE = 6;
+    private static final int PICK_GAME = 1, PICK_PACK = 2, PICK_DLL = 3, PICK_DRIVER = 4, PICK_NUP = 5, PICK_NUP_HERE = 6, PICK_CORE_NSP = 7;
 
     private final List<Game> games = new ArrayList<>();
     private LinearLayout gameBox;   // the game cards (refresh)
@@ -1134,6 +1134,7 @@ public final class MainActivity extends Activity {
             return;
         }
         if (result != RESULT_OK || data == null || data.getData() == null) return;
+        if (request == PICK_CORE_NSP) { coreNspPicked(data.getData()); return; }   // KIWI
         if (request == PICK_DRIVER) { GpuDriver.picked(this, data.getData()); return; }
         if (GameCopy.activityResult(this, request, data)) return;
         if (PackUi.documentResult(this, request, data.getData())) return;
@@ -1611,10 +1612,57 @@ public final class MainActivity extends Activity {
 
     /** KIWI: starts a title without a profile on the game components, with the bookkeeping a start keeps (the played-last time, the way back to the game) */
     private void startExtended(Game g) {
+        // Kiwi Core reads a game from an NSP (or an XCI), not from a .nup or a dump folder: the NSP the player gave for this game, else the game's own file when it is one, else ask
+        String file = coreFile(g);
+        if (file == null) { askCoreNsp(g); return; }
         Game.touch(this, g);
         File save = UserSaves.save(this, g);
         hernandez.kiwinative.kiwi.GameReturn.remember(this, g.titleId, g.name, g.gameDir, g.packDir);
-        hernandez.kiwinative.kiwi.plugin.ExtLaunch.start(this, g.titleId, g.name, g.gameDir, save == null ? null : new File(save, "core").getPath());   // KIWI: its own folder inside the save folder
+        hernandez.kiwinative.kiwi.plugin.ExtLaunch.start(this, g.titleId, g.name, file, save == null ? null : new File(save, "core").getPath());   // KIWI: its own folder inside the save folder
+    }
+
+    /** KIWI: whether a file name is one Kiwi Core reads (lower case, as the loader reads extensions) */
+    private static boolean coreReads(String name) {
+        String n = name.toLowerCase(java.util.Locale.ROOT);
+        return n.endsWith(".nsp") || n.endsWith(".xci") || n.endsWith(".nsz") || n.endsWith(".xcz");
+    }
+
+    /** KIWI: the file Kiwi Core starts g from, or null when it has none yet: the game's own file if it is an NSP or an XCI, else the NSP the player gave (kept while the file is there) */
+    private String coreFile(Game g) {
+        File own = new File(g.gameDir);
+        if (own.isFile() && coreReads(own.getName())) return own.getPath();
+        String given = Prefs.coreNsp(this, g.titleId);
+        if (given != null && new File(given).isFile()) return given;
+        return null;
+    }
+
+    /** KIWI: tells the player Kiwi Core needs this game as an NSP and opens the file picker for it */
+    private void askCoreNsp(Game g) {
+        if (needAccess()) return;   // the NSP is read by its path
+        new PadFocus.Builder(this).setTitle("Kiwi Core needs an NSP")
+                .setMessage("Kiwi Core runs " + g.name + " from its NSP file, not from a .nup or a dump folder. Pick the NSP of this game; it is remembered for next time.")
+                .setPositiveButton("Pick the NSP", (d, w) -> {
+                    coreNspGame = g;
+                    Toast.makeText(this, "Pick the NSP of " + g.name, Toast.LENGTH_LONG).show();
+                    Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");
+                    i.putExtra(DocumentsContract.EXTRA_INITIAL_URI, Uri.parse("content://com.android.externalstorage.documents/document/primary%3A"));
+                    startActivityForResult(i, PICK_CORE_NSP);
+                })
+                .setNegativeButton("Cancel", null).show();
+    }
+
+    private Game coreNspGame;   // KIWI: the game askCoreNsp is picking for
+
+    /** KIWI: the NSP picked for Kiwi Core: kept for the game, which then starts */
+    private void coreNspPicked(Uri doc) {
+        Game g = coreNspGame;
+        coreNspGame = null;
+        if (g == null) return;
+        String p = PathUtil.documentToPath(doc);
+        if (p == null) { error("That file is not on this phone's storage. Pick the NSP from the phone's storage or an SD card."); return; }
+        if (!coreReads(new File(p).getName())) { error(new File(p).getName() + " is not an NSP. Pick the game's .nsp file."); return; }
+        Prefs.coreNsp(this, g.titleId, p);
+        startExtended(g);
     }
 
     private void startWithDriver(Game g) {   // KIWI: the existing launch continues after the driver choice

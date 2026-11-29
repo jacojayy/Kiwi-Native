@@ -51,6 +51,9 @@ final class Prefs {
     /** KIWI: a game this app has a profile for that Play starts on Kiwi Core (the game components) instead of Kiwi Native; per game, off by default */
     static boolean extCore(Context c, String titleId) { return of(c).getBoolean(gameKey("ext_core", titleId), false); }
     static void extCore(Context c, String titleId, boolean on) { of(c).edit().putBoolean(gameKey("ext_core", titleId), on).commit(); }
+    /** KIWI: the NSP the player gave Kiwi Core for a game that is stored as something else (a .nup, a dump folder); null when none */
+    static String coreNsp(Context c, String titleId) { return of(c).getString(gameKey("core_nsp", titleId), null); }
+    static void coreNsp(Context c, String titleId, String path) { of(c).edit().putString(gameKey("core_nsp", titleId), path).commit(); }
 
     static boolean rumble(Context c) { return of(c).getBoolean("rumble", true); }
     static void rumbleDefault(Context c, boolean on) { of(c).edit().putBoolean("rumble", on).commit(); }
