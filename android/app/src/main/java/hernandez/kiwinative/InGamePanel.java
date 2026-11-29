@@ -32,12 +32,12 @@ import java.util.function.IntConsumer;
 import hernandez.kiwinative.kiwi.ingame.GameMenu;
 import hernandez.kiwinative.kiwi.ingame.GameRows;
 import hernandez.kiwinative.kiwi.ingame.Look;
-import hernandez.kiwinative.kiwi.ingame.Rail;
+import hernandez.kiwinative.kiwi.ingame.KiwiSheet;
 
 /**
  * KIWI: the in-game menus (the canvas "Kiwi Settings Redesign", page "In-game menus"). Upstream's one side panel becomes two menus: the game menu at the
  * left (hernandez.kiwinative.kiwi.ingame.GameMenu: this session's rows, Stop) and the quick menu at the right (upstream's SidePanel with its tabs on a rail,
- * hernandez.kiwinative.kiwi.ingame.Rail). A Kiwi file in upstream's launcher package, as ModsPanel, for the package-private parts of GameActivity, SidePanel and the saves.
+ * hernandez.kiwinative.kiwi.ingame.KiwiSheet). A Kiwi file in upstream's launcher package, as ModsPanel, for the package-private parts of GameActivity, SidePanel and the saves.
  * <p>
  * How they open: Home pressed, − and + held, Back and a swipe in from the left edge open the game menu; Home held (half a second, while it is still down),
  * a swipe in from the right edge, a long press on the on-screen controls' button and the game menu's Quick menu row open the quick menu. Home pressed again
@@ -56,7 +56,7 @@ public final class InGamePanel {
     private static GameMenu.Item backupRow;
     private static boolean fromGame;     // the quick menu was opened from the game menu: B goes back there
     private static boolean padOpened;    // ... with a controller
-    private static final java.util.Map<SidePanel, Rail> rails = new java.util.WeakHashMap<>();
+    private static final java.util.Map<SidePanel, KiwiSheet> rails = new java.util.WeakHashMap<>();
     private static GameRows makingBottom;   // the one menu's Game, while its panel is made (frame)
     private static SidePanel bottomPanel;   // the menu on the bottom screen: a second quick menu, Game first on its rail
     private static hernandez.kiwinative.kiwi.ingame.BottomScreen bottomScreen;
@@ -68,6 +68,7 @@ public final class InGamePanel {
     static void attach(Activity a, FrameLayout root, SidePanel panel) {
         reset();
         panelOf = panel;
+        KiwiSheet.source = () -> new float[] {Overlay.lastFps, Overlay.lastMs};
         float scale = PanelLook.textScale(Prefs.panelText(a));
         int size = Prefs.panelSize(a);
         int w = menuWidth(a, a.getResources().getDisplayMetrics().widthPixels);
@@ -139,7 +140,6 @@ public final class InGamePanel {
         root.getViewTreeObserver().addOnGlobalLayoutListener(() -> {
             View right = rightHandle(root);
             int vis = right != null ? right.getVisibility() : View.VISIBLE;
-            if (cachedRightMode(a)) vis = View.GONE;   // one menu at the right: the left edge is the game's
             if (left.getVisibility() != vis) left.setVisibility(vis);
             // Under gesture navigation the system takes a swipe in from either edge as Back (which opens the game menu): the two strips are kept out of
             // that, so the left one opens the game menu and the right one the quick menu (140 dp each, under Android's 200 dp a side)
@@ -362,6 +362,7 @@ public final class InGamePanel {
     }
 
     private static void openGame(Activity a, boolean pad) {
+        if (oneMode(a)) { openOne(a, true, pad); return; }   // the sheet's tiles are the game menu
         SidePanel p = panel(a);
         if (menu == null) return;
         if (one() != null) one().close();   // one menu at a time
@@ -399,7 +400,7 @@ public final class InGamePanel {
             // move without its frame (SidePanel.focusMoved draws none in touch mode)
             if (down && o == bottomPanel) bottomKeys = true;   // keys drive it now: SidePanel takes it as out of touch mode (keyDriven)
             if (down && o.isInTouchMode()) { View f = o.findFocus(); if (f != null) f.requestFocusFromTouch(); }
-            Rail r = rails.get(o);
+            KiwiSheet r = rails.get(o);
             if ((k == KeyEvent.KEYCODE_BUTTON_L1 || k == KeyEvent.KEYCODE_BUTTON_R1) && r != null) { if (down && e.getRepeatCount() == 0) r.step(k == KeyEvent.KEYCODE_BUTTON_L1 ? -1 : 1); return true; }
             o.padKey(e);
             return true;
@@ -555,7 +556,7 @@ public final class InGamePanel {
 
     /** SidePanel's constructor: its sheet as rail | (header over rows) */
     static void frame(SidePanel p, LinearLayout sheet, LinearLayout tabs, ScrollView rows) {
-        rails.put(p, new Rail(p.getContext(), sheet, tabs, rows, () -> panelBack(p), makingBottom));
+        rails.put(p, new KiwiSheet(p.getContext(), sheet, tabs, rows, () -> panelBack(p), makingBottom));
         // Each step of the controller's focus in the quick menu: the fine tick (and the menu sound when on); a touch moves no focus
         Look.focusListener(p, (old, now) -> {
             if (now == null || !p.isOpen() || p.isInTouchMode() || !within(now, sheet)) return;
@@ -573,7 +574,7 @@ public final class InGamePanel {
 
     /** SidePanel.tabBar: the rail instead of the bar (true: done); show switches the tab */
     static boolean rail(SidePanel p, int tab, IntConsumer show) {
-        Rail r = rails.get(p);
+        KiwiSheet r = rails.get(p);
         if (r == null) return false;
         r.action(null, null, null);   // a tab's build sets its own again (ModsTab: All off)
         r.tabs(SidePanel.TAB_NAMES, tab, show);
@@ -581,10 +582,10 @@ public final class InGamePanel {
     }
 
     /** ModsPanel's tabs: their own action in the header (the Cheats tab's All off) */
-    static void action(SidePanel p, String key, String label, Runnable run) { Rail r = rails.get(p); if (r != null) r.action(key, label, run); }
+    static void action(SidePanel p, String key, String label, Runnable run) { KiwiSheet r = rails.get(p); if (r != null) r.action(key, label, run); }
 
     /** SidePanel.showTab: a tab switched from the rail keeps the controller's focus on the rail */
-    static boolean railFocused() { for (Rail r : rails.values()) if (r.focused()) return true; return false; }
+    static boolean railFocused() { for (KiwiSheet r : rails.values()) if (r.focused()) return true; return false; }
 
     /** SidePanel.open: the sheet slides in (OPEN_MS, decelerating), the scrim fades in */
     static void slideIn(SidePanel p, View sheet) {
@@ -600,13 +601,13 @@ public final class InGamePanel {
             if (scrim != null && scrim != sheet) { scrim.animate().cancel(); scrim.setAlpha(0f); scrim.animate().alpha(1f).setDuration(Look.UP_MS).setInterpolator(Look.OUT).start(); }
             return;
         }
-        sheet.setTranslationX(sheet.getLayoutParams().width);
+        sheet.setTranslationX(-sheet.getLayoutParams().width);   // in from the left edge
         sheet.animate().translationX(0).setDuration(Look.OPEN_MS).setInterpolator(Look.OUT).withLayer().start();
         if (scrim != null && scrim != sheet) { scrim.animate().cancel(); scrim.setAlpha(0f); scrim.animate().alpha(1f).setDuration(Look.OPEN_MS).setInterpolator(Look.OUT).start(); }
         shownTab = -1;
     }
 
-    /** SidePanel.close: the sheet slides out (CLOSE_MS, accelerating), the scrim fades; then gone (end) */
+    /** SidePanel.close: the sheet slides out to the left (CLOSE_MS, accelerating), the scrim fades; then gone (end) */
     static void slideOut(SidePanel p, View sheet, Runnable end) {
         hernandez.kiwinative.kiwi.ui.MenuFeel.back(sheet);
         View scrim = p.getChildAt(0);
@@ -617,7 +618,7 @@ public final class InGamePanel {
             if (scrim != null && scrim != sheet) scrim.animate().alpha(0f).setDuration(Look.DOWN_MS).setInterpolator(Look.IN).start();
             return;
         }
-        sheet.animate().translationX(sheet.getLayoutParams().width).setDuration(Look.CLOSE_MS).setInterpolator(Look.IN).withLayer().withEndAction(end).start();
+        sheet.animate().translationX(-sheet.getLayoutParams().width).setDuration(Look.CLOSE_MS).setInterpolator(Look.IN).withLayer().withEndAction(end).start();
         if (scrim != null && scrim != sheet) scrim.animate().alpha(0f).setDuration(Look.CLOSE_MS).setInterpolator(Look.IN).start();
     }
 
@@ -651,14 +652,6 @@ public final class InGamePanel {
             }
             feelSwitches(p, box);
             layoutSetting(p, box);
-        } else if ("Controls".equals(name)) {
-            View map = box.findViewById(5300);   // SidePanel.ID_MAP: Button mapping, now the game menu's
-            if (map != null && map.getParent() == box) {
-                int i = box.indexOfChild(map);
-                box.removeViewAt(i);
-                View before = i > 0 ? box.getChildAt(i - 1) : null;   // "Next start" with nothing under it
-                if (before instanceof TextView && "Next start".contentEquals(((TextView) before).getText()) && i - 1 == box.getChildCount() - 1) box.removeViewAt(i - 1);
-            }
         }
         hernandez.kiwinative.kiwi.ui.PanelPolish.apply(box);
         if (shownTab >= 0 && shownTab != tab && p.isOpen()) {   // a tab switched to: its rows come up 8 dp and fade in
@@ -718,7 +711,7 @@ public final class InGamePanel {
     }
 
     /** Whether Home, Back and − + open one menu instead of the game menu and the quick menu */
-    static boolean oneMode(Activity a) { return hernandez.kiwinative.kiwi.KiwiPrefs.menuLayout(a) != hernandez.kiwinative.kiwi.KiwiPrefs.LAYOUT_TWO; }
+    static boolean oneMode(Activity a) { return true; }   // one sheet (KiwiSheet): the game menu and the quick menu are its tiles and its tabs now
 
     /** Whether the one menu is the bottom screen's: that layout and a second display now */
     static boolean bottomMode(Activity a) {
@@ -777,7 +770,7 @@ public final class InGamePanel {
     private static void show(SidePanel p, GameRows g, boolean onGame, boolean pad) {
         g.refresh();
         if (pad) p.padToggle(); else p.open();
-        Rail r = rails.get(p);
+        KiwiSheet r = rails.get(p);
         if (onGame && r != null) {
             r.game();
             if (pad) p.post(() -> { View f = r.firstGameRow(); if (f != null) f.requestFocusFromTouch(); });
@@ -899,28 +892,26 @@ public final class InGamePanel {
         }
     }
 
-    /** General (the menu's own settings): Layout, two menus, one menu at the right, or (a device with a second screen) one menu on the bottom screen */
+    /** General (the menu's own settings): Layout, the sheet over the game or (a device with a second screen) on the bottom screen. Without a second screen there is nothing to choose */
     private static void layoutSetting(SidePanel p, LinearLayout box) {
         Activity a = (Activity) p.getContext();
+        if (!hernandez.kiwinative.kiwi.Companion.hasSecondDisplay(a)) return;
         box.addView(head(p, "Layout"));
-        boolean second = hernandez.kiwinative.kiwi.Companion.hasSecondDisplay(a);
-        String[] names = {"Two menus", "One menu at the right", "Bottom screen"};   // the launcher's question's names (LayoutChoice); the line under them says more
+        String[] names = {"Sheet over the game", "Bottom screen"};
+        int[] values = {hernandez.kiwinative.kiwi.KiwiPrefs.LAYOUT_RIGHT, hernandez.kiwinative.kiwi.KiwiPrefs.LAYOUT_BOTTOM};
         String[] notes = {
-                "Home or Back opens the game menu at the left, held the quick menu at the right.",
-                "Home or Back opens one menu at the right with Game first; held, on the tab shown last.",
-                "Home or Back opens one menu on the bottom screen, and the game stays in full view on top."};
+                "Home or Back opens the sheet at the left of the game.",
+                "Home or Back opens the sheet on the bottom screen, and the game stays in full view on top."};
         android.widget.RadioGroup g = new android.widget.RadioGroup(a);
         int[] ids = new int[names.length];
+        int now = hernandez.kiwinative.kiwi.KiwiPrefs.menuLayout(a) == hernandez.kiwinative.kiwi.KiwiPrefs.LAYOUT_BOTTOM ? 1 : 0;
         for (int i = 0; i < names.length; i++) {
-            if (i == hernandez.kiwinative.kiwi.KiwiPrefs.LAYOUT_BOTTOM && !second) continue;
             android.widget.RadioButton b = new android.widget.RadioButton(a);
             ids[i] = View.generateViewId();
             b.setId(ids[i]);
             b.setText(names[i]);
             g.addView(b);
         }
-        int now = hernandez.kiwinative.kiwi.KiwiPrefs.menuLayout(a);
-        if (now == hernandez.kiwinative.kiwi.KiwiPrefs.LAYOUT_BOTTOM && !second) now = hernandez.kiwinative.kiwi.KiwiPrefs.LAYOUT_RIGHT;
         g.check(ids[now]);
         box.addView(g);
         TextView n = new TextView(a);
@@ -929,7 +920,7 @@ public final class InGamePanel {
         n.setTextColor(android.graphics.Color.LTGRAY);
         box.addView(n);
         g.setOnCheckedChangeListener((group, id) -> {
-            for (int i = 0; i < ids.length; i++) if (ids[i] == id && id != 0) { hernandez.kiwinative.kiwi.KiwiPrefs.menuLayout(a, i); n.setText(notes[i]); layoutChanged(); }
+            for (int i = 0; i < ids.length; i++) if (ids[i] == id && id != 0) { hernandez.kiwinative.kiwi.KiwiPrefs.menuLayout(a, values[i]); n.setText(notes[i]); layoutChanged(); }
         });
     }
 }

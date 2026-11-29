@@ -27,11 +27,12 @@ public final class GameRows extends LinearLayout {
     private final ImageView cover;
     private final TextView name, version, time;
     private final FrameLayout bottom;
-    private final LinearLayout footer;   // the hairline and Stop, kept at the sheet's bottom under the rows (Rail), as the game menu's
+    private final LinearLayout footer;   // the hairline and Stop, kept at the sheet's bottom under the rows (KiwiSheet), as the game menu's
     private final int rowPx;
     private GameMenu.Item stop;
     private View stopRow;
     private long startedAt;
+    private List<GameMenu.Item> rowItems = java.util.Collections.emptyList();
 
     public GameRows(Context c, int rowPx) {
         super(c);
@@ -83,6 +84,10 @@ public final class GameRows extends LinearLayout {
     /** The hairline and Stop: the rail puts them under the rows, so Stop stays in sight on a short screen while the rows scroll */
     public View footer() { return footer; }
 
+    /** The rows and Stop this was given (KiwiSheet's tiles run them) */
+    public List<GameMenu.Item> itemList() { return rowItems; }
+    public GameMenu.Item stopItem() { return stop; }
+
     private static TextView text(Context c, float sp, int color, boolean bold) {
         TextView t = new TextView(c);
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
@@ -99,6 +104,7 @@ public final class GameRows extends LinearLayout {
 
     /** The rows, top to bottom, and Stop */
     public void items(List<GameMenu.Item> rows, GameMenu.Item stopItem) {
+        rowItems = rows;
         for (GameMenu.Item it : rows) addView(row(it, () -> it.run()));
         View hair = new View(getContext());
         hair.setBackgroundColor(Look.HAIRLINE);

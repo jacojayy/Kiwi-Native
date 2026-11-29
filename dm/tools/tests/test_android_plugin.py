@@ -58,6 +58,33 @@ class Wiring(unittest.TestCase):
             self.assertIn(' native ', n)
             self.assertRegex(n, r'native [\w.]+ ' + fn + r'\(')
 
+    def test_core_panel_is_wired(self):
+        act = (PLUGIN / 'ExtActivity.java').read_text(encoding='utf-8')
+        self.assertIn('new CorePanel(', act)
+        self.assertNotIn('if (action == KeyEvent.ACTION_UP) finish();', act, 'Back opens and closes the panel; it never leaves the title')
+        self.assertIn('KEYCODE_BUTTON_MODE', act)
+        self.assertRegex((PLUGIN / 'ExtNative.java').read_text(encoding='utf-8'), r'native double\[\] perfStats\(\)')
+        panel = (PLUGIN / 'CorePanel.java').read_text(encoding='utf-8')
+        for tab in ('Performance', 'Display', 'Search', 'Controls', 'General'):
+            self.assertIn('"' + tab + '"', panel)
+        for tile in ('Resume', 'Screenshot', 'Quick save', 'Quick load', 'Stop'):
+            self.assertIn('"' + tile + '"', panel)
+        prefs = (PLUGIN / 'CorePanelPrefs.java').read_text(encoding='utf-8')
+        self.assertNotIn('"gpu"', prefs, 'the library reports no GPU line')
+
+
+    def test_native_sheet_is_wired(self):
+        j = APP / 'main/java/hernandez/kiwinative'
+        sheet = (j / 'kiwi/ingame/KiwiSheet.java').read_text(encoding='utf-8')
+        for tile in ('Resume', 'Pause', 'Screenshot', 'Back up save', 'Share log', 'Stop'):
+            self.assertIn('"' + tile + '"', sheet)
+        self.assertFalse((j / 'kiwi/ingame/Rail.java').exists(), 'the rail is the sheet now')
+        panel = (j / 'InGamePanel.java').read_text(encoding='utf-8')
+        self.assertIn('new KiwiSheet(', panel)
+        self.assertIn('static boolean oneMode(Activity a) { return true; }', panel, 'one sheet: the game menu and the quick menu are its tiles and tabs')
+        self.assertIn('translationX(-sheet.getLayoutParams().width)', panel, 'the sheet comes in from the left')
+        self.assertIn('Gravity.START));', (j / 'SidePanel.java').read_text(encoding='utf-8'))
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -35,6 +35,8 @@ public final class ExtNative {
     public static native int quickSave();
     public static native int quickLoad();
     public static native int quickSlots();
+    /** The panel's readings, about once a second: {system fps, the game's fps, frame time in seconds, emulation speed}, all zero before the title runs. A library made before it throws UnsatisfiedLinkError: the panel shows no frame rate */
+    public static native double[] perfStats();
     /**
      * The GPU driver to draw with (Settings › GPU driver): hookDir holds the adrenotools hook libraries, driverDir the driver's folder (with its trailing slash) and library
      * its .so; called before {@link #boot}. Without a call the library uses the phone's own driver. A library made before this call has none: UnsatisfiedLinkError

@@ -3,7 +3,15 @@ package hernandez.kiwinative.kiwi.plugin;
 import android.app.Activity;
 import android.os.Bundle;
 import android.os.Process;
-import android.graphics.drawable.GradientDrawable;
+import android.content.ClipData;
+import android.content.ContentValues;
+import android.content.Intent;
+import android.graphics.Bitmap;
+import android.net.Uri;
+import android.os.Handler;
+import android.os.Looper;
+import android.provider.MediaStore;
+import android.view.PixelCopy;
 import android.view.Gravity;
 import android.view.InputDevice;
 import android.view.KeyEvent;
@@ -14,21 +22,20 @@ import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
-import android.widget.Button;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.Toast;
 
 import java.io.File;
 
-import hernandez.kiwinative.kiwi.ingame.Look;
 import hernandez.kiwinative.kiwi.memsearch.MemSearchCard;
 import hernandez.kiwinative.kiwi.memsearch.MemSearchTab;
 
 /**
  * A title that runs on the add-on, in a process of its own (android:process=":ext"): a full-screen surface handed to the add-on's library (ExtNative) with the
  * keys, sticks and touches the phone delivers. The library is loaded here only, from files/plugins/. The process ends with the activity, so the next title starts
- * from a clean one. The title's saves go to the folder the launcher passes (the one its Saves page shows).
+ * from a clean one. The title's saves go to the folder the launcher passes (the one its Saves page shows). Over the title: the in-game panel (CorePanel: Back, a swipe in from
+ * the left edge or the controller's Home button opens it) and the fps counter (CoreHud).
  */
 public final class ExtActivity extends Activity implements SurfaceHolder.Callback {
     static final String TITLE = "title_id", NAME = "name", GAME = "game", SAVE = "save", SETTINGS = "settings", DRIVER = "driver";
@@ -39,7 +46,12 @@ public final class ExtActivity extends Activity implements SurfaceHolder.Callbac
     private boolean surfaceUp;
     private int width, height;
     private SurfaceView view;
-    private FrameLayout root;   // the surface, and over it Memory search's button and card
+    private FrameLayout root;   // the surface, and over it the fps counter, the panel and Memory search's card
+    private CorePanel panel;
+    private CoreHud hud;
+    private boolean userPaused;   // the panel's Pause: the title stays paused through a return from the background
+    private boolean perfOk = true;
+    private final Handler ui = new Handler(Looper.getMainLooper());
 
     @Override protected void onCreate(Bundle saved) {
         super.onCreate(saved);
@@ -57,83 +69,109 @@ public final class ExtActivity extends Activity implements SurfaceHolder.Callbac
             Toast.makeText(this, error, Toast.LENGTH_LONG).show();
             finish();
         } else {
-            addSearchButton(getIntent().getStringExtra(TITLE));
-            addStateButtons();
+            addPanel(getIntent().getStringExtra(TITLE));
         }
     }
 
     /**
-     * Memory search (kiwi.memsearch): a small button at the top left that opens its card over the title, when the library has it and the player has not hidden the in-game
-     * tabs. The launcher's in-game panel is not in this process; this is the way to the same tool. Touches the button does not take go on to the title
+     * The panel over the title (CorePanel) with the fps counter under it. The panel has Memory search when the library has it and the player has not hidden the in-game tabs
+     * (the launcher's own panel is not in this process), and Quick save and Quick load when the library has them. The frame rate is read once a second (ExtNative.perfStats)
      */
-    private void addSearchButton(String title) {
-        if (title == null || !MemSearchTab.allowed(this, title) || !CoreMemSearch.here()) return;
+    private void addPanel(String title) {
+        boolean quick;
+        try { quick = ExtNative.quickSlots() >= 0; } catch (UnsatisfiedLinkError e) { quick = false; }   // a library from before them
+        boolean search = !(title == null || !MemSearchTab.allowed(this, title) || !CoreMemSearch.here());
         float dp = getResources().getDisplayMetrics().density;
-        Button b = new Button(this);
-        b.setText("Search");
-        b.setAllCaps(false);
-        b.setTextSize(12);
-        b.setTextColor(Look.TEXT);
-        b.setMinHeight(0);
-        b.setMinimumHeight(0);
-        b.setMinWidth(0);
-        b.setMinimumWidth(0);
-        b.setPadding(Math.round(12 * dp), 0, Math.round(12 * dp), 0);
-        GradientDrawable bg = new GradientDrawable();
-        bg.setColor(Look.SHEET);
-        bg.setCornerRadius(999);
-        bg.setStroke(Math.max(1, Math.round(dp)), 0x33FFFFFF);
-        b.setBackground(bg);
-        b.setAlpha(0.55f);   // over the picture, quiet
-        b.setContentDescription("Memory search");
-        b.setOnClickListener(v -> MemSearchCard.toggle(this, root, new CoreMemSearch()));
-        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, Math.round(32 * dp), Gravity.TOP | Gravity.START);
-        lp.setMargins(Math.round(8 * dp), Math.round(8 * dp), 0, 0);
-        root.addView(b, lp);
+        hud = new CoreHud(this);
+        String[] driver = getIntent().getStringArrayExtra(DRIVER);
+        if (driver != null && driver.length == 3 && driver[2] != null) hud.driver(driver[2].replaceAll("(?i)\\.so$", "").replaceAll("^lib", ""));
+        root.addView(hud, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        hud.redraw();
+        panel = new CorePanel(this, title, getIntent().getStringExtra(NAME), quick, search, new CorePanel.Host() {
+            @Override public boolean togglePause() {
+                userPaused = !userPaused;
+                if (booted) { if (userPaused) ExtNative.pause(); else ExtNative.resume(); }
+                return userPaused;
+            }
+            @Override public void screenshot() { takeScreenshot(); }
+            @Override public void quickSave() { runState(true); }
+            @Override public void quickLoad() { runState(false); }
+            @Override public void search() { toggleSearch(); }
+            @Override public void shareLog() { shareNewestLog(); }
+            @Override public void stop() { finish(); }
+            @Override public void hudChanged() { hud.redraw(); }
+        });
+        root.addView(panel, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        root.addView(panel.edge(), new FrameLayout.LayoutParams(Math.round(20 * dp), Math.round(140 * dp), Gravity.START | Gravity.CENTER_VERTICAL));
+        ui.postDelayed(perf, 1000);
     }
 
-    /** A small quiet pill over the picture, as Memory search's button */
-    private Button pill(String text, String description) {
-        float dp = getResources().getDisplayMetrics().density;
-        Button b = new Button(this);
-        b.setText(text);
-        b.setAllCaps(false);
-        b.setTextSize(12);
-        b.setTextColor(Look.TEXT);
-        b.setMinHeight(0);
-        b.setMinimumHeight(0);
-        b.setMinWidth(0);
-        b.setMinimumWidth(0);
-        b.setPadding(Math.round(12 * dp), 0, Math.round(12 * dp), 0);
-        GradientDrawable bg = new GradientDrawable();
-        bg.setColor(Look.SHEET);
-        bg.setCornerRadius(999);
-        bg.setStroke(Math.max(1, Math.round(dp)), 0x33FFFFFF);
-        b.setBackground(bg);
-        b.setAlpha(0.55f);
-        b.setContentDescription(description);
-        return b;
+    private void toggleSearch() { MemSearchCard.toggle(this, root, new CoreMemSearch()); }
+
+    /** Once a second: the game's frame rate to the counter and the panel (nothing is read while the counter is off and the panel is closed) */
+    private final Runnable perf = new Runnable() {
+        @Override public void run() {
+            if (booted && perfOk) {
+                try {
+                    double[] r = ExtNative.perfStats();
+                    double fps = r != null && r.length >= 2 ? r[1] : 0;
+                    hud.update(fps);
+                    panel.stats(fps);
+                } catch (UnsatisfiedLinkError e) {
+                    perfOk = false;   // a library from before it: no frame rate, the rest of the panel works
+                    android.util.Log.w("nxnative", "game components: no performance call in this library: " + e);
+                    hud.update(0);
+                }
+            }
+            ui.postDelayed(this, 1000);
+        }
+    };
+
+    /** The title's picture (the surface alone, without the panel) into Pictures/Kiwi */
+    private void takeScreenshot() {
+        if (!booted || view.getWidth() <= 0 || view.getHeight() <= 0) return;
+        final Bitmap bmp = Bitmap.createBitmap(view.getWidth(), view.getHeight(), Bitmap.Config.ARGB_8888);
+        final String title = String.valueOf(getIntent().getStringExtra(TITLE));
+        ui.postDelayed(() -> PixelCopy.request(view, bmp, result -> {   // after the panel's slide out
+            if (result != PixelCopy.SUCCESS) { Toast.makeText(this, "Could not take the screenshot", Toast.LENGTH_SHORT).show(); return; }
+            Thread t = new Thread(() -> {
+                boolean ok = false;
+                ContentValues v = new ContentValues();
+                v.put(MediaStore.Images.Media.DISPLAY_NAME, title + "-" + new java.text.SimpleDateFormat("yyyyMMdd-HHmmss", java.util.Locale.US).format(new java.util.Date()) + ".png");
+                v.put(MediaStore.Images.Media.MIME_TYPE, "image/png");
+                v.put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/Kiwi");
+                Uri uri = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v);
+                if (uri != null) {
+                    try (java.io.OutputStream o = getContentResolver().openOutputStream(uri)) {
+                        ok = o != null && bmp.compress(Bitmap.CompressFormat.PNG, 100, o);
+                    } catch (java.io.IOException e) {
+                        android.util.Log.w("nxnative", "game components: screenshot: " + e);
+                    }
+                }
+                final boolean saved = ok;
+                runOnUiThread(() -> Toast.makeText(this, saved ? "Screenshot saved to Pictures/Kiwi" : "Could not save the screenshot", Toast.LENGTH_SHORT).show());
+            }, "ext-screenshot");
+            t.setDaemon(true);
+            t.start();
+        }, ui), 300);
+    }
+
+    /** The newest log of this title through the app's log provider (the one Share log of the launcher's menus uses) */
+    private void shareNewestLog() {
+        String id = String.valueOf(getIntent().getStringExtra(TITLE)).toUpperCase(java.util.Locale.ROOT) + "-";
+        File ext = getExternalFilesDir(null);
+        File[] l = ext == null ? null : new File(ext, "logs").listFiles((d, n) -> n.endsWith(".log") && n.toUpperCase(java.util.Locale.ROOT).startsWith(id));
+        if (l == null || l.length == 0) { Toast.makeText(this, "No log of this game yet.", Toast.LENGTH_LONG).show(); return; }
+        File best = l[0];
+        for (File f : l) if (f.lastModified() > best.lastModified()) best = f;
+        Uri uri = Uri.parse("content://" + getPackageName() + ".logs/" + Uri.encode(best.getName()));
+        Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_STREAM, uri).putExtra(Intent.EXTRA_SUBJECT, "nxnative log " + best.getName());
+        send.setClipData(ClipData.newRawUri(best.getName(), uri));
+        send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        startActivity(Intent.createChooser(send, "Share " + best.getName()));
     }
 
     private boolean stateBusy;   // a save or a load is running: another tap waits for it
-
-    /**
-     * Quick save and load: two small buttons at the top right, when the library has them. A save keeps the game as it is now (as many as Settings › Kiwi Core › System › Quick
-     * saves to keep says, the oldest dropped) and a load puts the game back to the last one. Both wait for a moment the game can be loaded back from, so they run off the main thread
-     */
-    private void addStateButtons() {
-        try { ExtNative.quickSlots(); } catch (UnsatisfiedLinkError e) { return; }   // a library from before them
-        float dp = getResources().getDisplayMetrics().density;
-        Button save = pill("Save", "Quick save"), load = pill("Load", "Quick load");
-        save.setOnClickListener(v -> runState(true));
-        load.setOnClickListener(v -> runState(false));
-        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, Math.round(32 * dp), Gravity.TOP | Gravity.END);
-        lp.setMargins(0, Math.round(8 * dp), Math.round(8 * dp), 0);
-        FrameLayout.LayoutParams lp2 = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, Math.round(32 * dp), Gravity.TOP | Gravity.END);
-        lp2.setMargins(0, Math.round(8 * dp), Math.round(64 * dp), 0);
-        root.addView(save, lp);
-        root.addView(load, lp2);
-    }
 
     private void runState(boolean saving) {
         if (stateBusy) return;
@@ -280,19 +318,31 @@ public final class ExtActivity extends Activity implements SurfaceHolder.Callbac
 
     @Override protected void onPause() { super.onPause(); if (booted) ExtNative.pause(); }
 
-    @Override protected void onResume() { super.onResume(); hideBars(); if (booted) ExtNative.resume(); }
+    @Override protected void onResume() { super.onResume(); hideBars(); if (booted && !userPaused) ExtNative.resume(); }
 
     @Override protected void onDestroy() {
         super.onDestroy();
+        ui.removeCallbacks(perf);
         if (booted) { booted = false; ExtNative.shutdown(); }
         Process.killProcess(Process.myPid());   // this process holds only this title: the next one starts from a clean one
     }
 
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
         int action = e.getAction();
-        if (e.getKeyCode() == KeyEvent.KEYCODE_BACK) {
-            if (action == KeyEvent.ACTION_UP) finish();
+        if (e.getKeyCode() == KeyEvent.KEYCODE_BACK) {   // Back never leaves the title: it closes the panel, or opens it (Stop in the panel is the way out)
+            if (action == KeyEvent.ACTION_UP && panel != null && !MemSearchCard.shown(root)) panel.back();
+            else if (action == KeyEvent.ACTION_UP && MemSearchCard.shown(root)) MemSearchCard.hide(root);
             return true;
+        }
+        if (panel != null && e.getKeyCode() == KeyEvent.KEYCODE_BUTTON_MODE) {   // the controller's Home button
+            if (action == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) panel.toggle();
+            return true;
+        }
+        if (panel != null && panel.isOpen()) {   // the panel has the controller: D-pad moves, A presses, B goes back; the title gets nothing
+            int k = e.getKeyCode();
+            if (k == KeyEvent.KEYCODE_BUTTON_B) { if (action == KeyEvent.ACTION_UP) panel.back(); return true; }
+            if (k == KeyEvent.KEYCODE_BUTTON_A) return super.dispatchKeyEvent(new KeyEvent(e.getDownTime(), e.getEventTime(), action, KeyEvent.KEYCODE_DPAD_CENTER, e.getRepeatCount()));
+            return super.dispatchKeyEvent(e);
         }
         if (getCurrentFocus() instanceof EditText) return super.dispatchKeyEvent(e);   // typing in Memory search's card: its keys (Delete, Enter) are the field's, not the title's
         if (!booted || (action != KeyEvent.ACTION_DOWN && action != KeyEvent.ACTION_UP)) return super.dispatchKeyEvent(e);
@@ -302,6 +352,7 @@ public final class ExtActivity extends Activity implements SurfaceHolder.Callbac
     }
 
     @Override public boolean dispatchGenericMotionEvent(MotionEvent e) {
+        if (panel != null && panel.isOpen()) return super.dispatchGenericMotionEvent(e);
         if (booted && e.getAction() == MotionEvent.ACTION_MOVE && (e.getSource() & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK) {
             for (int axis : AXES) ExtNative.input(ExtNative.AXIS, e.getDeviceId(), axis, 0, e.getAxisValue(axis), 0f);
             return true;

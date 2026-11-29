@@ -39,7 +39,7 @@ final class ModsPanel {
     /** SidePanel.open: the tabs (SidePanel.TAB_NAMES, TAB_GENERAL) and the tab to open on; tab: the one the panel has now */
     static int opening(SidePanel p, Activity a, String titleId, int tab) {
         String was = SidePanel.TAB_NAMES[Math.min(tab, SidePanel.TAB_NAMES.length - 1)];
-        // The quick menu's tabs (InGamePanel, hernandez.kiwinative.kiwi.ingame.Rail): Performance, Display, Cheats, Mods, Controls, General (the menu's own settings).
+        // The quick menu's tabs (InGamePanel, hernandez.kiwinative.kiwi.ingame.KiwiSheet): Performance, Display, Cheats, Mods, Controls, General (the menu's own settings).
         // Cheats and Mods each only when there is something to show (ModsTab.wanted, by half)
         String g = a.getIntent().getStringExtra("game"), pk = a.getIntent().getStringExtra("pack");
         shows = ModsTab.wanted(a, titleId, g, pk, ModsTab.CHEATS);

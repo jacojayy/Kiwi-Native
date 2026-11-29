@@ -89,9 +89,9 @@ final class SidePanel extends FrameLayout {
         tabs.setBackgroundColor(0xFF16221A);
         sh.addView(tabs, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         sh.addView(scroll, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
-        addView(sh, new LayoutParams(PanelLook.widthPx(Prefs.panelSize(a), dp, a.getResources().getDisplayMetrics().widthPixels), LayoutParams.MATCH_PARENT, Gravity.END));
+        addView(sh, new LayoutParams(PanelLook.widthPx(Prefs.panelSize(a), dp, a.getResources().getDisplayMetrics().widthPixels), LayoutParams.MATCH_PARENT, Gravity.START));   // KIWI: the sheet slides in from the left
         sheet = sh;
-        InGamePanel.frame(this, sh, tabs, scroll);   // KIWI: the quick menu, its tabs on a rail at the left with a header over the rows (hernandez.kiwinative.kiwi.ingame.Rail)
+        InGamePanel.frame(this, sh, tabs, scroll);   // KIWI: the quick menu, its tabs as pills under a header, the tiles and the frame rate (hernandez.kiwinative.kiwi.ingame.KiwiSheet)
         hernandez.kiwinative.kiwi.ingame.Look.focusListener(this, this::focusMoved);   // KIWI: kept from window to window (the bottom screen's menu gets a new window at each opening)
         setVisibility(GONE);
     }

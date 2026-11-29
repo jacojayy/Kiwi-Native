@@ -58,27 +58,31 @@ public final class Look {
     }
 
     /**
-     * The drawer's shape (Rail): the sheet's corners on the game's side rounded, 22 dp, its children clipped to them; a bottom screen's menu has its top corners
+     * The drawer's shape (KiwiSheet): the sheet's corners on the game's side rounded, 22 dp, its children clipped to them; a bottom screen's menu has its top corners
      * rounded instead. The sheet keeps its colour; the outline reaches past the far edge so only the two corners show
      */
-    public static void sheetShape(android.view.View sheet, boolean bottom) {
+    public static void sheetShape(android.view.View sheet, boolean bottom) { sheetShape(sheet, bottom, false); }
+
+    /** The same for a sheet from the left edge (left): its right corners rounded instead of its left ones */
+    public static void sheetShape(android.view.View sheet, boolean bottom, boolean left) {
         Context c = sheet.getContext();
         final float r = dp(c, 22);
+        final float[] side = left ? new float[] {0, 0, r, r, r, r, 0, 0} : new float[] {r, r, 0, 0, 0, 0, r, r};   // top left, top right, bottom right, bottom left
         GradientDrawable d = new GradientDrawable();
         d.setColor(SHEET);
-        d.setCornerRadii(bottom ? new float[] {r, r, r, r, 0, 0, 0, 0} : new float[] {r, r, 0, 0, 0, 0, r, r});
+        d.setCornerRadii(bottom ? new float[] {r, r, r, r, 0, 0, 0, 0} : side);
         GradientDrawable sheen = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[] {0x22FFFFFF, 0x00FFFFFF});   // liquid glass: a sheen from the corner and a thin bright rim
-        sheen.setCornerRadii(bottom ? new float[] {r, r, r, r, 0, 0, 0, 0} : new float[] {r, r, 0, 0, 0, 0, r, r});
+        sheen.setCornerRadii(bottom ? new float[] {r, r, r, r, 0, 0, 0, 0} : side);
         GradientDrawable rim = new GradientDrawable();
         rim.setColor(0);
         rim.setStroke(Math.max(1, dp(c, 1)), 0x33FFFFFF);
-        rim.setCornerRadii(bottom ? new float[] {r, r, r, r, 0, 0, 0, 0} : new float[] {r, r, 0, 0, 0, 0, r, r});
+        rim.setCornerRadii(bottom ? new float[] {r, r, r, r, 0, 0, 0, 0} : side);
         sheet.setBackground(new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[] {d, sheen, rim}));
         sheet.setClipToOutline(true);
         sheet.setOutlineProvider(new android.view.ViewOutlineProvider() {
             @Override public void getOutline(android.view.View v, android.graphics.Outline o) {
                 int w = v.getWidth(), h = v.getHeight(), x = Math.round(r);
-                if (bottom) o.setRoundRect(0, 0, w, h + x, r); else o.setRoundRect(0, 0, w + x, h, r);
+                if (bottom) o.setRoundRect(0, 0, w, h + x, r); else if (left) o.setRoundRect(-x, 0, w, h, r); else o.setRoundRect(0, 0, w + x, h, r);
             }
         });
     }

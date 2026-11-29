@@ -53,7 +53,7 @@ class Wiring(unittest.TestCase):
         p = (JAVA / 'ModsPanel.java').read_text()
         self.assertIn('MemSearchTab.wanted(a, titleId)) names.add(SEARCH)', p)
         self.assertIn('MemSearchTab.fill(a, box, p::close,', p)
-        self.assertIn('case "Search": return "search";', (JAVA / 'kiwi/ingame/Rail.java').read_text())
+        self.assertIn('case "Search": return "search";', (JAVA / 'kiwi/ingame/KiwiSheet.java').read_text())
         self.assertTrue((REPO / 'android/app/src/kiwi/res/drawable/pis_search.xml').is_file())
 
     def test_the_card_never_blocks_the_ui_thread(self):

@@ -99,6 +99,8 @@ final class Overlay {
     private boolean charging;
     private long notedAt;
     private final float[] rate = new float[6];
+    /** The last frame rate and frame time the host reported (read twice a second while an item of the overlay is on): the in-game sheet shows them */
+    static volatile float lastFps, lastMs;
 
     // The memory, read every 2 s on a thread of its own (ActivityManager.getMemoryInfo is a call into the system server; the UI thread only formats what it last read)
     private static ExecutorService memThread;
@@ -212,6 +214,7 @@ final class Overlay {
         if (dot) { readThermal(); level = level(); note(); }
         if (bat) readBattery();
         boolean fresh = (fps || gpu) && Native.fps(rate);
+        if (fresh) { lastFps = rate[0]; lastMs = rate[2]; }   // KIWI: the in-game sheet's frame rate (hernandez.kiwinative.kiwi.ingame.KiwiSheet)
 
         // One short item a line, so that the block fits in the black bar right of the game's 16:9 picture on a wide phone and stays off the game's own HUD
         SpannableStringBuilder s = new SpannableStringBuilder();
