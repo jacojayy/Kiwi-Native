@@ -107,6 +107,7 @@ public final class ExtActivity extends Activity implements SurfaceHolder.Callbac
             @Override public void controlsChanged() { controls.refresh(); }
         });
         panel.onOpen = () -> controls.releaseAll();
+        controls.openSettings = () -> panel.showControls();
         root.addView(panel, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         root.addView(panel.edge(), new FrameLayout.LayoutParams(Math.round(20 * dp), Math.round(140 * dp), Gravity.START | Gravity.CENTER_VERTICAL));
         ui.postDelayed(perf, 1000);

@@ -62,11 +62,20 @@ public final class CorePanelPrefs {
     public static int scale(Context c) { return Math.max(70, Math.min(160, p(c).getInt("scale", 100))); }
     public static void scale(Context c, int v) { p(c).edit().putInt("scale", Math.max(70, Math.min(160, v))).apply(); }
 
-    /** The on-screen controls (CoreControls): Auto (shown while no controller is connected), On, Off; and how opaque they are in percent, 20 to 100 */
+    /** The on-screen controls (CoreControls): Auto (shown while no controller is connected), On, Off; and how opaque they are in percent, 10 to 100 */
     public static int controlsMode(Context c) { return clamp(p(c).getInt("controls", CoreControls.AUTO), 3); }
     public static void controlsMode(Context c, int v) { p(c).edit().putInt("controls", clamp(v, 3)).apply(); }
-    public static int controlsOpacity(Context c) { return Math.max(20, Math.min(100, p(c).getInt("controls_opacity", 60))); }
-    public static void controlsOpacity(Context c, int v) { p(c).edit().putInt("controls_opacity", Math.max(20, Math.min(100, v))).apply(); }
+    public static int controlsOpacity(Context c) { return Math.max(10, Math.min(100, p(c).getInt("controls_opacity", 60))); }
+    public static void controlsOpacity(Context c, int v) { p(c).edit().putInt("controls_opacity", Math.max(10, Math.min(100, v))).apply(); }
+    /** Their size in percent, 60 to 150; vibrate on a press; the show / hide button at the top centre; whether the controls are shown now (that button's choice, kept) */
+    public static int controlsScale(Context c) { return Math.max(60, Math.min(150, p(c).getInt("controls_scale", 100))); }
+    public static void controlsScale(Context c, int v) { p(c).edit().putInt("controls_scale", Math.max(60, Math.min(150, v))).apply(); }
+    public static boolean controlsHaptics(Context c) { return p(c).getBoolean("controls_haptics", true); }
+    public static void controlsHaptics(Context c, boolean on) { p(c).edit().putBoolean("controls_haptics", on).apply(); }
+    public static boolean controlsButton(Context c) { return p(c).getBoolean("controls_button", true); }
+    public static void controlsButton(Context c, boolean on) { p(c).edit().putBoolean("controls_button", on).apply(); }
+    public static boolean controlsShown(Context c) { return p(c).getBoolean("controls_shown", true); }
+    public static void controlsShown(Context c, boolean on) { p(c).edit().putBoolean("controls_shown", on).apply(); }
 
     /** The panel's width and text: 0 small, 1 medium, 2 large */
     public static int panelSize(Context c) { return clamp(p(c).getInt("panel_size", 1), SIZES.length); }

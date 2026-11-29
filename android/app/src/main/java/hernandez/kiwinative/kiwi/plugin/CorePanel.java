@@ -161,6 +161,14 @@ public final class CorePanel extends FrameLayout {
         return true;
     }
 
+    /** Opens the panel on its Controls tab (a long press on the controls' show / hide button) */
+    public void showControls() {
+        section = null;
+        tab = 3;
+        showTab(3);
+        open();
+    }
+
     /** A 20 dp strip at the left edge that opens the panel by a swipe in or a tap; add it to the same layout as the panel */
     public View edge() { return edge; }
 
@@ -674,11 +682,21 @@ public final class CorePanel extends FrameLayout {
         LinearLayout op = stackRow(oc);
         TextView ol = text("Opacity  " + CorePanelPrefs.controlsOpacity(act) + " %", 13, Look.TEXT, true);
         op.addView(ol);
-        SeekBar os = seek(16, (CorePanelPrefs.controlsOpacity(act) - 20) / 5);
+        SeekBar os = seek(18, (CorePanelPrefs.controlsOpacity(act) - 10) / 5);
         os.setOnSeekBarChangeListener(new Changed() {
-            @Override public void onProgressChanged(SeekBar b, int p, boolean user) { ol.setText("Opacity  " + (20 + p * 5) + " %"); if (user) { CorePanelPrefs.controlsOpacity(act, 20 + p * 5); host.controlsChanged(); } }
+            @Override public void onProgressChanged(SeekBar b, int p, boolean user) { ol.setText("Opacity  " + (10 + p * 5) + " %"); if (user) { CorePanelPrefs.controlsOpacity(act, 10 + p * 5); host.controlsChanged(); } }
         });
         op.addView(os);
+        LinearLayout sz = stackRow(oc);
+        TextView sl = text("Size  " + CorePanelPrefs.controlsScale(act) + " %", 13, Look.TEXT, true);
+        sz.addView(sl);
+        SeekBar ss = seek(18, (CorePanelPrefs.controlsScale(act) - 60) / 5);
+        ss.setOnSeekBarChangeListener(new Changed() {
+            @Override public void onProgressChanged(SeekBar b, int p, boolean user) { sl.setText("Size  " + (60 + p * 5) + " %"); if (user) { CorePanelPrefs.controlsScale(act, 60 + p * 5); host.controlsChanged(); } }
+        });
+        sz.addView(ss);
+        switchRow(oc, "Vibrate on press", null, CorePanelPrefs.controlsHaptics(act), false, on -> CorePanelPrefs.controlsHaptics(act, on));
+        switchRow(oc, "Show / hide button (top centre)", null, CorePanelPrefs.controlsButton(act), false, on -> { CorePanelPrefs.controlsButton(act, on); host.controlsChanged(); });
         note("Auto shows them while no controller is connected. A touch outside the buttons goes to the game as its touchscreen.");
         head("Controllers");
         LinearLayout card = card();
