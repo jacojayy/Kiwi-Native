@@ -412,6 +412,8 @@ public final class MainActivity extends Activity {
         LinearLayout sys = settingsCard(content);
         gpuRow = new Ui.Setting(this, "🎮", "GPU driver", v -> hernandez.kiwinative.kiwi.ui.DriverActivity.open(this)).chevron(this);   // KIWI: the GPU driver page (hernandez.kiwinative.kiwi.ui.DriverActivity) in place of GpuDriver.dialog
         sys.addView(gpuRow.view);
+        if (hernandez.kiwinative.kiwi.plugin.ExtLaunch.enabled())   // KIWI: the game components' settings page (hernandez.kiwinative.kiwi.ui.CoreSettingsActivity)
+            sys.addView(new Ui.Setting(this, "🧩", "Kiwi Core", v -> hernandez.kiwinative.kiwi.ui.CoreSettingsActivity.open(this)).value(hernandez.kiwinative.kiwi.plugin.CoreSettings.summary(this)).chevron(this).view);
         timeRow = new Ui.Setting(this, "🕒", "Time of day", v -> TimeOfDay.dialog(this, this::refreshSettings)).chevron(this);   // the clock the next start gives the game (Prefs.timeOverride → DM_TIME)
         sys.addView(timeRow.view);
         Ui.Setting usersRow = new Ui.Setting(this, "👤", "Users", null).chevron(this);   // the console's users and the one games start with (UsersUi.java)

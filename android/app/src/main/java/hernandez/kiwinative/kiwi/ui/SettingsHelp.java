@@ -40,6 +40,7 @@ public final class SettingsHelp {
         put(m, "Firmware", "Your console's firmware, from a folder or a .zip. The app takes its fonts and Mii parts from it. Use the same version as your keys.", null);
         put(m, "Time of day", "The clock a game sees from its next start.", "The phone's clock");
         // Graphics
+        put(m, "Kiwi Core", "Every setting Kiwi Core has: system, graphics, performance, audio and more. Each starts at Kiwi Core's own default and changes from the game's next start on Kiwi Core.", "Defaults");
         put(m, "GPU driver", "The Vulkan driver games run on: the phone's own, or one you installed. A game can have its own.", "System");
         put(m, "Console mode", "Docked draws as on a TV, up to 1080p. Handheld draws as on the Switch's own screen, up to 720p, which is lighter. Unset, each game uses its own mode.", "Each game's own");
         put(m, "Resolution", "The size games with a choice of their own draw at.", "Phone 1080p");

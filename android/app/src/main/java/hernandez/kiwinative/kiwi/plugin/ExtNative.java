@@ -22,6 +22,11 @@ public final class ExtNative {
     public static native int abiVersion();
     /** Starts the title (a dump folder or file the library reads), saves in saveDir, its own working files in dataDir; false when it cannot start. Returns at once: the title runs on the library's own threads, waiting for a surface */
     public static native boolean boot(String gamePath, String saveDir, String dataDir);
+    /**
+     * Settings › Kiwi Core: lines "key=value" for the settings the player set (CoreSettings.lines), applied before {@link #boot}; returns how many were set. A library made
+     * before this call has none: it throws UnsatisfiedLinkError, and the title starts with the library's own defaults. No ABI bump: nothing else in the handshake changed
+     */
+    public static native int applySettings(String lines);
     /** The window to draw into (null, 0, 0 when it is gone) */
     public static native void setSurface(Surface surface, int width, int height);
     public static native void input(int kind, int pad, int code, int value, float x, float y);

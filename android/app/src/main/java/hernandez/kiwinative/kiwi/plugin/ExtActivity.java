@@ -31,7 +31,7 @@ import hernandez.kiwinative.kiwi.memsearch.MemSearchTab;
  * from a clean one. The title's saves go to the folder the launcher passes (the one its Saves page shows).
  */
 public final class ExtActivity extends Activity implements SurfaceHolder.Callback {
-    static final String TITLE = "title_id", NAME = "name", GAME = "game", SAVE = "save";
+    static final String TITLE = "title_id", NAME = "name", GAME = "game", SAVE = "save", SETTINGS = "settings";
     private static final int[] AXES = {MotionEvent.AXIS_X, MotionEvent.AXIS_Y, MotionEvent.AXIS_Z, MotionEvent.AXIS_RZ, MotionEvent.AXIS_HAT_X, MotionEvent.AXIS_HAT_Y,
             MotionEvent.AXIS_LTRIGGER, MotionEvent.AXIS_RTRIGGER, MotionEvent.AXIS_BRAKE, MotionEvent.AXIS_GAS};
 
@@ -139,6 +139,11 @@ public final class ExtActivity extends Activity implements SurfaceHolder.Callbac
             if (!data.isDirectory() && !data.mkdirs()) return "The working folder cannot be made.";
             String keyError = shareKeys(data);
             if (keyError != null) return keyError;
+            String lines = getIntent().getStringExtra(SETTINGS);
+            if (lines != null && !lines.isEmpty()) {
+                try { ExtNative.applySettings(lines); }
+                catch (UnsatisfiedLinkError e) { android.util.Log.w("nxnative", "game components: no settings call in this library: " + e); }   // a library from before it: its own defaults
+            }
             booted = ExtNative.boot(game, saveDir.getPath(), data.getPath());
             if (booted && surfaceUp) ExtNative.setSurface(view.getHolder().getSurface(), width, height);
             return booted ? null : "The game could not be started.";

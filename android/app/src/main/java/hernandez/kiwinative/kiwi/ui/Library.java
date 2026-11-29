@@ -732,6 +732,8 @@ public final class Library {
         Row(Object game, Upstream.Entry entry, LibraryScanner.Title title) { this.game = game; this.entry = entry; this.title = title; }
         String id() { return title != null ? title.titleId : entry.titleId; }
         String name() { return title != null ? title.name : entry.name; }
+        /** KIWI: a title this app has no profile for that Kiwi Core runs (the build has the game components) */
+        boolean core() { return status() == NO_PROFILE && hernandez.kiwinative.kiwi.plugin.ExtLaunch.enabled(); }
         int status() {
             if (game != null) return Upstream.hasProfile(entry.titleId) ? READY : NO_PROFILE;
             return title.status == LibraryScanner.Status.READY ? READY : title.status == LibraryScanner.Status.BUILD ? BUILD : NO_PROFILE;
@@ -1159,7 +1161,7 @@ public final class Library {
         }
         chip(chipRow, "Ready " + ready, READY);
         chip(chipRow, "Build needed " + toBuild, BUILD);
-        chip(chipRow, a.getString(R.string.not_supported_yet) + " " + noProfile, NO_PROFILE);
+        chip(chipRow, (hernandez.kiwinative.kiwi.plugin.ExtLaunch.enabled() ? "Kiwi Core" : a.getString(R.string.not_supported_yet)) + " " + noProfile, NO_PROFILE);
         if (hidden > 0) {
             // Found in review: lets the player see and remove a confirmed-missing (or currently unreachable) game themselves, through upstream's
             // own "Game file gone → Remove" dialog, instead of this code ever deleting the record on its own
@@ -1582,7 +1584,7 @@ public final class Library {
         boolean fileGone = vs == LibraryScanner.VersionState.FILE_GONE, wrongVersion = vs == LibraryScanner.VersionState.UNSUPPORTED;
         String buildWords = fileGone ? "File gone" : wrongVersion ? "Wrong version" : "Build needed";
         CharSequence state = building ? (stopped || queueStopped ? "Build stopped" : queued ? queuedWords(qi) : PUi.joined("Building", ownBuild ? b.percent + " %" : "in progress"))
-                : st == READY ? "Ready" : st == BUILD ? buildWords : a.getString(R.string.not_supported_yet);
+                : st == READY ? "Ready" : st == BUILD ? buildWords : r.core() ? "Kiwi Core" : a.getString(R.string.not_supported_yet);
         // a newer update or new add-ons beside a built game's .nup (issue #120): the cover says so, and a tap asks before it takes them in ("Not now" asks no more for these)
         UpdateFound.Found found = !building && st == READY ? found(r) : null;
         boolean askFound = found != null && !found.key().equals(KiwiPrefs.foundSeen(a, r.id()));
@@ -1610,7 +1612,7 @@ public final class Library {
         tile.setLayoutParams(new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, PUi.dp(a, coverDp)));
         Bitmap bm = icons.get(r.id());
         if (bm != null) PUi.tileIcon(tile, bm);
-        if (!building && st == NO_PROFILE) tile.setAlpha(0.45f);
+        if (!building && st == NO_PROFILE && !r.core()) tile.setAlpha(0.45f);
         tiles.put(r.id(), tile);
         cover.addView(tile);
 
@@ -1642,6 +1644,8 @@ public final class Library {
             int fill = fileGone || wrongVersion ? R.color.bn_danger_tint : R.color.bn_kiwi;
             int text = fileGone || wrongVersion ? R.color.bn_danger : R.color.bn_on_kiwi;
             cover.addView(mark(pill, PUi.col(a, fill), text, false, Gravity.TOP | Gravity.START));
+        } else if (r.core()) {   // KIWI: no Kiwi Native build, and Kiwi Core runs it
+            cover.addView(mark("Kiwi Core", PUi.col(a, R.color.bn_kiwi), R.color.bn_on_kiwi, false, Gravity.TOP | Gravity.START));
         } else {
             cover.addView(mark(a.getString(R.string.not_supported_yet), PUi.col(a, R.color.bn_danger_tint), R.color.bn_danger, false, Gravity.TOP | Gravity.START));
         }
@@ -1662,7 +1666,7 @@ public final class Library {
         if (companion) cover.addView(companionBadge(building && !stopped && !queued && !queueStopped));
 
         // the name
-        int nameColor = !building && st == NO_PROFILE ? R.color.bn_text_2 : R.color.bn_text;
+        int nameColor = !building && st == NO_PROFILE && !r.core() ? R.color.bn_text_2 : R.color.bn_text;
         TextView n = PUi.text(a, name, 14, nameColor, 600);
         n.setMaxLines(2);
         n.setEllipsize(TextUtils.TruncateAt.END);
@@ -1686,6 +1690,7 @@ public final class Library {
         if (building) { tap = () -> { filter = BUILDING; focusGrid = true; animateNext = true; render(); }; hold = manageOrSheet; }   // a queued game's sheet says its place and has Remove from queue
         else if (st == READY) { tap = askFound ? () -> askFound(r, found) : plays ? () -> play(r) : () -> sheet(r.title); hold = manageOrSheet; }
         else if (st == BUILD) { tap = () -> sheet(r.title); hold = tap; }
+        else if (r.core()) { tap = () -> playCore(r); hold = manageOrSheet; }   // KIWI: Play starts it on Kiwi Core; a scanned title joins the list first
         else { tap = manageOrSheet; hold = manageOrSheet; }   // listed: Banana's Manage (the sentence, Remove from list); scanned: the sheet (Profile.missing's sentence)
         // a tap or A: Play is the weighty word, at the press, whatever dialog may come first; the tile dips while the launch or the sheet goes on
         cover.setOnClickListener(v -> {
@@ -1739,15 +1744,29 @@ public final class Library {
         d.show();
     }
 
-    private void play(Row r) {
+    /** KIWI: Play on a title Kiwi Core runs: a listed game plays; a scanned one joins the list (no pack: Kiwi Core needs none) and plays */
+    private void playCore(Row r) {
+        Object game = r.game;
+        if (game == null) {
+            LibraryScanner.Title t = r.title;
+            File file = t == null ? null : t.launch != null ? t.launch : t.base != null ? t.base.file : null;
+            game = file == null ? null : Upstream.listed(a, file, t.titleId, t.name);
+            if (game == null) { Toast.makeText(a, "This game could not be added to the list.", Toast.LENGTH_LONG).show(); return; }
+        }
+        play(r, game);
+    }
+
+    private void play(Row r) { play(r, r.game); }
+
+    private void play(Row r, Object game) {
         // PN_BUILD_ID as the scan sets it: a game added without a folder scan (picked, or by adb) has none, and a companion module that lists whole build ids refuses it
         File dump = r.title != null && r.title.launch != null ? r.title.launch : r.entry != null && r.entry.gameDir != null && !r.entry.gameDir.isEmpty() ? new File(r.entry.gameDir) : null;
         if (dump != null) hernandez.kiwinative.kiwi.build.GameEnv.ensureBuildId(a, r.id(), dump);
         FontGate.check(a, r.id(), r.name(), () -> {
             played = r.id(); playedAt = android.os.SystemClock.uptimeMillis();   // Home's next resume puts the focus on this cover (watch)
             BottomScreen.launching(r.id(), r.name(), icons.get(r.id()), startsCompanion(r));
-            if (Upstream.launch(a, r.game)) Motion.launched(a);
-            else { BottomScreen.launchCancelled(); Haptics.play(anchor(), Haptics.Word.REJECT); manage.accept(r.game); }
+            if (Upstream.launch(a, game)) Motion.launched(a);
+            else { BottomScreen.launchCancelled(); Haptics.play(anchor(), Haptics.Word.REJECT); manage.accept(game); }
         });
     }
 
@@ -1868,6 +1887,11 @@ public final class Library {
             k.state = vs == LibraryScanner.VersionState.FILE_GONE ? "File gone" : vs == LibraryScanner.VersionState.UNSUPPORTED ? "Wrong version" : "Build needed";
             k.found = found(r.title);
             k.primary = tap; k.primaryLabel = "Build…"; k.primaryIcon = R.drawable.ic_build;   // the sheet, as the tap
+        } else if (r.core()) {   // KIWI
+            k.kind = BottomScreen.Card.K_READY; k.state = "Kiwi Core";
+            k.played = r.used(); k.play = play(r.id());
+            k.primary = tap; k.primaryLabel = "Play"; k.primaryIcon = R.drawable.ic_play;
+            if (r.game != null) { k.second = hold; k.secondLabel = "Game page"; }
         } else {
             k.kind = BottomScreen.Card.K_NO_PROFILE; k.state = a.getString(R.string.not_supported_yet);
             if (r.game != null) { k.second = hold; k.secondLabel = "Game page"; }

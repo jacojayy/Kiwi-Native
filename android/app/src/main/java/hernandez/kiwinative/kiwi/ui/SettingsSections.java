@@ -62,6 +62,7 @@ public final class SettingsSections {
                     new Group("Clock", r("Time of day", "clock"))),
             new Section("graphics", "Graphics", "driver", DEFAULTS,
                     new Group("Driver", r("GPU driver", "driver")),
+                    new Group("Kiwi Core", r("Kiwi Core", "game")),
                     new Group("Picture", r("Console mode", "game"), r("Resolution", "search"), r("Resolution scale", "search"), r("Upscaler", "search"),
                             r("FSR sharpness", "search"), r("CRT filter", "screen-landscape"), r("Dynamic resolution", "gauge")),
                     new Group("Speed", r("Frame rate cap", "gauge"), r("Frame generation", "gauge"), r("Use fast cores", "gauge"), r("Overlay", "list"))),
@@ -93,7 +94,7 @@ public final class SettingsSections {
     /** What each section holds, in a few words: a tablet's tile of it (SettingsPage's hub) */
     private static final String[][] SUMMARY = {
             {"library", "Game, update and DLC folders, builds, space and play time"}, {"console", "Keys, firmware and the clock"},
-            {"graphics", "GPU driver, picture and speed"}, {"controls", "Buttons, touch controls and the controller"},
+            {"graphics", "GPU driver, Kiwi Core, picture and speed"}, {"controls", "Buttons, touch controls and the controller"},
             {"screens", "Both screens, a TV, rotation, keeping the screen on"}, {"users", "Users and Miis"},
             {"app", "Haptics, motion, the in-game panel, updates and Smooth Experience"},
             {"help", "Readiness check, self-test, log and answers"}, {"developer", "Advanced, tester settings, adb and Developer view"},

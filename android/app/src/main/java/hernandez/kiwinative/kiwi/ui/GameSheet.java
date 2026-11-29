@@ -124,6 +124,11 @@ public final class GameSheet {
     private void rows() {
         box.removeAllViews();
         String missing = title.status == LibraryScanner.Status.NO_PROFILE ? Upstream.profileMissing(title.titleId, title.name) : null;
+        if (missing != null && hernandez.kiwinative.kiwi.plugin.ExtLaunch.enabled()) {   // KIWI: Kiwi Core runs it
+            PUi.add(box, PUi.body(a, "This game has no Kiwi Native build in this app, so Play starts it on Kiwi Core. Kiwi Core runs a game from its NSP file: pick it when you are asked, "
+                    + "and it is remembered."), 0);
+            return;
+        }
         if (missing != null) { PUi.add(box, PUi.body(a, missing), 0); return; }
         boolean ready = title.status == LibraryScanner.Status.READY;
         boolean building = lib.building(title.titleId);

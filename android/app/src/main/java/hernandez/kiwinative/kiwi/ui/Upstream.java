@@ -119,16 +119,24 @@ final class Upstream {
     }
 
     /** A scanned game that is ready (a dump or .nup with its pack) into upstream's list (Game.put), so Home shows it as one of Banana's own cards; false when it could not be added */
-    static boolean addToList(Context c, File game, File pack, String titleId, String name) {
+    static boolean addToList(Context c, File game, File pack, String titleId, String name) { return listed(c, game, pack, titleId, name) != null; }
+
+    /** The same, giving the list's Game (null when it could not be added) */
+    private static Object listed(Context c, File game, File pack, String titleId, String name) {
         try {
             Class<?> k = Class.forName(P + "Game");
             java.lang.reflect.Constructor<?> ctor = k.getDeclaredConstructor(String.class, String.class, String.class, String.class);
             ctor.setAccessible(true);
             Object g = ctor.newInstance(titleId, name, game.getPath(), pack.getPath());
             Method put = k.getDeclaredMethod("put", Context.class, k); put.setAccessible(true);
-            put.invoke(null, c, g);
-            return true;
-        } catch (Throwable t) { Log.w("kiwi", "add to list " + game + ": " + cause(t)); return false; }
+            Object kept = put.invoke(null, c, g);   // the entry the list holds (an existing one of the same game when there is one)
+            return kept != null ? kept : g;
+        } catch (Throwable t) { Log.w("kiwi", "add to list " + game + ": " + cause(t)); return null; }
+    }
+
+    /** A title Kiwi Core runs into upstream's list: its pack folder is the app's place for it (Kiwi Core builds none); null when it could not be added */
+    static Object listed(Context c, File game, String titleId, String name) {
+        return listed(c, game, hernandez.kiwinative.AppStorage.pack(c, titleId), titleId, name);
     }
 
     /** Upstream's game list with each entry's readiness (reads packs: off the main thread) */
