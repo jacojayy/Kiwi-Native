@@ -40,8 +40,9 @@ public final class ExtLaunch {
     public static void start(Activity a, String titleId, String name, String gameDir, String saveDir) {
         Runnable go = () -> a.startActivity(new Intent(a, ExtActivity.class).putExtra(ExtActivity.TITLE, titleId).putExtra(ExtActivity.NAME, name)
                 .putExtra(ExtActivity.GAME, gameDir).putExtra(ExtActivity.SAVE, saveDir));
-        if (PluginRoute.decide(false, ExtInstaller.installed(a)) == PluginRoute.Outcome.RUN_EXTENDED) go.run();
-        else ExtInstaller.ensure(a, true, new Setup(a, go));
+        // The player asked for this game, so the components are as current as the release index says, on mobile data too (the index is asked at most every 3 hours and a
+        // run with nothing newer downloads nothing): a phone with no Wi-Fi would otherwise keep the first version it got, whatever was fixed since
+        ExtInstaller.ensure(a, true, new Setup(a, go));
     }
 
     /** The progress dialog of a set-up, made when the first number arrives so a run with nothing to download shows nothing */
@@ -92,6 +93,7 @@ public final class ExtLaunch {
                 ExtInstaller.ensure(a, true, this);
                 return;
             }
+            if (error != null && after != null && ExtInstaller.installed(a)) { after.run(); return; }   // no newer components just now (offline, the index down): the ones installed run the game
             if (error != null) {   // the first-start run with nothing shown yet stays quiet: it tries again at the next start
                 if (after != null || text != null) new AlertDialog.Builder(a).setTitle("Getting ready").setMessage(error).setPositiveButton("OK", null).show();
                 return;
