@@ -26,7 +26,7 @@ import java.util.Locale;
 /**
  * The screen over the game while its shaders are prepared before it starts (GameActivity.prewarmTick: the startup prewarm's pipelines, then the shader
  * parts of the game's programs, vka_pso.c pp_prepare; minutes for a large game, once per GPU driver). The home screen's drifting background, the game's
- * cover with a kiwi that cracks open as the count goes up, the game's name, the app's progress strip with the count, and a line saying it happens once.
+ * cover with a kiwi that is cut open as the count goes up, the game's name, the app's progress strip with the count, and a line saying it happens once.
  */
 public final class PrepareCover extends FrameLayout {
     private final Kiwi kiwi;
@@ -151,9 +151,8 @@ public final class PrepareCover extends FrameLayout {
     }
 
     /**
-     * The app's kiwi (KiwiArt: the shell of res/drawable/ic_kiwi.xml of the kiwi source set, 108 units across) split along its seam: a crack runs down it
-     * over the first two fifths of the progress, then the halves swing apart about the foot and show the juice. It rocks a little all the while, so the
-     * screen is seen to be alive between two counts (still when the system's animations are off).
+     * The app's kiwi (KiwiArt, 108 units across): a clean cut runs down the peel over the first two fifths of the progress, then the inside shows.
+     * It turns a little all the while, so the screen is seen to be alive between two counts (still when the system's animations are off).
      */
     private static final class Kiwi extends View {
         private final KiwiArt art = new KiwiArt();
@@ -163,7 +162,7 @@ public final class PrepareCover extends FrameLayout {
 
         Kiwi(Context c) {
             super(c);
-            setLayerType(LAYER_TYPE_SOFTWARE, null);   // clipPath of the halves, on every device
+            setLayerType(LAYER_TYPE_SOFTWARE, null);   // the cut's clip, on every device
         }
 
         void open(float p) { open = Math.max(0f, Math.min(1f, p)); if (anim == null) { shown = open; invalidate(); } }
@@ -186,9 +185,8 @@ public final class PrepareCover extends FrameLayout {
             // a knock every turn of the clock: two quick rocks, then still
             float k = (float) (Math.sin(rock * 3) * Math.max(0, Math.sin(rock)) * 3.5);
             c.rotate(k, 54, 90);
-            float crackT = Math.min(1f, shown / 0.4f), swing = Math.max(0f, (shown - 0.4f) / 0.6f);
-            float deg = 30f * swing * swing * (3 - 2 * swing);   // eased
-            art.draw(c, crackT, swing, deg, 255);
+            float cutT = Math.min(1f, shown / 0.4f), reveal = Math.max(0f, (shown - 0.4f) / 0.6f);
+            art.draw(c, cutT, reveal, 0f, 255);
             c.restore();
         }
     }

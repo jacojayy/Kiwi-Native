@@ -83,7 +83,7 @@ final class BottomPanel extends Presentation {
     private PUi.Segmented exSwitch;
     private BottomScreen.Explain shownExplain;
 
-    // Kiwi cracked (Settings › About)
+    // Kiwi opened (Settings › About)
     private TextView crCount, crNext;
     private View crFill;
     private LinearLayout crChips;
@@ -407,7 +407,7 @@ final class BottomPanel extends Presentation {
         }
     }
 
-    /** Settings › About on this display: the app's kiwi cracked open, big, the count, the way to the next milestone and the milestones around it */
+    /** Settings › About on this display: the app's kiwi cut open, big, the count, the way to the next milestone and the milestones around it */
     private View crackedPage() {
         Context c = getContext();
         LinearLayout col = column(c);
@@ -449,11 +449,11 @@ final class BottomPanel extends Presentation {
         return col;
     }
 
-    /** The count and the milestones as they are now (also when a kiwi cracks while the page shows) */
+    /** The count and the milestones as they are now (also when a kiwi opens while the page shows) */
     private void bindCracked() {
         Context c = getContext();
         long n = Cracked.total(c);
-        crCount.setText(AboutPage.number(n) + " cracked");
+        crCount.setText(AboutPage.number(n) + " opened");
         long goal = CrackedCount.next(n);
         crNext.setText(AboutPage.number(goal));
         crFill.setScaleX(Math.max(0.02f, CrackedCount.progress(n)));

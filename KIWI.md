@@ -458,3 +458,10 @@ The script fetches, rebases `kiwi` onto the target, then checks that every `KIWI
   `kiwi/release-titles.txt` with Breath of the Wild first. `upstream-update.sh` keeps them out on every sync (`kiwi/upstream-dropped.txt`,
   [UPSTREAM.md](kiwi/docs/UPSTREAM.md#38-dropped-upstream-content-switch-2)). Tests that read those profiles use Switch 1 profiles or
   `kiwi/tests/fixtures/profiles/`. The shared Switch 2 support in the host and the app (NVN2, Program-n, `Edition.java`) stays.
+- 2026-12-01 (Kiwi opened): the count and its mascot are no longer "Kiwi cracked". A kiwi is cut open, never cracked into halves: `KiwiArt` draws a
+  straight cut sweeping down the peel that uncovers the flesh, pale core and seeds (no zig-zag seam, no halves hinging about the foot, no juice), used by
+  `PrepareCover` (shader prep), `CrackedKiwi` (About, both displays), `CrackingKiwi` (user switch) and `Crack` (a tapped background kiwi). About's kiwi now
+  turns a few degrees either way instead of opening and closing its halves; the short animations cut, show the inside and fade, and reduced motion draws the
+  open slice at once. The words changed with it: the About label and its content description, the second display's "N opened", upstream's Settings line,
+  Settings' About section, the FAQ entry and the tests. The count's rules, preference keys and the internal class and file names stay as they are so saved
+  counts and the JVM tests carry over. Test `kiwi/tests/test_kiwi_cracked.py` (a clean cut, no seam or halves), `test_bottom_screen_kiwi.py`.

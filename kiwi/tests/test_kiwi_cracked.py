@@ -1,6 +1,6 @@
-"""Settings › About with Kiwi cracked (hernandez.kiwinative.kiwi.ui.AboutPage, Cracked, CrackedCount, Crack, CrackedKiwi, KiwiArt): the counting on the JVM
+"""Settings › About with Kiwi opened (hernandez.kiwinative.kiwi.ui.AboutPage, Cracked, CrackedCount, Crack, CrackedKiwi, KiwiArt): the counting on the JVM
 (android/app/src/jvmtest's CrackedCountJvmTest; skipped without a JDK), and the wiring: where each kind of point is counted, the one upstream line that lets
-a tapped kiwi crack, the old count carried over (upstream's own tap counter is part of the total), the credits against the README, and the game catalog
+a tapped kiwi be cut open, the old count carried over (upstream's own tap counter is part of the total), the credits against the README, and the game catalog
 the app reads, the same as kiwi/games.json."""
 import re
 import shutil
@@ -57,7 +57,7 @@ class Counting(unittest.TestCase):
 
     def test_play_time_from_the_ledger(self):
         # The play time is #282's ledger's (hernandez.kiwinative.kiwi.launch.PlayTime: counted only while a game runs, not while Build prepares its shaders): what its
-        # total gained since the last look, the rule on the JVM above. Kiwi cracked no longer measures runs itself: no run record, no process list
+        # total gained since the last look, the rule on the JVM above. Kiwi opened no longer measures runs itself: no run record, no process list
         cracked = (UI / 'Cracked.java').read_text(encoding='utf-8')
         now = cracked.split('private static synchronized void settleNow(Context c) {')[1].split('\n    }\n')[0]
         self.assertIn('hernandez.kiwinative.kiwi.launch.PlayLedger.total(hernandez.kiwinative.kiwi.launch.PlayTime.all(c))', now)
@@ -79,7 +79,7 @@ class Counting(unittest.TestCase):
         self.assertIn('UP_FILE = "launcher"', cracked)
         self.assertIn('return CrackedCount.total(state(c), taps(c));', cracked)
 
-    def test_crack_instead_of_burst(self):
+    def test_cut_instead_of_burst(self):
         view = (UP / 'KiwiBackgroundView.java').read_text(encoding='utf-8')
         hooks = [l for l in view.splitlines() if 'hernandez.kiwinative.kiwi.ui.Crack.draw' in l]
         self.assertEqual(len(hooks), 1)
@@ -91,13 +91,17 @@ class Counting(unittest.TestCase):
         self.assertIn('!ValueAnimator.areAnimatorsEnabled()', crack)
 
     def test_one_kiwi(self):
-        """PrepareCover, About and the background crack draw the same kiwi"""
+        """PrepareCover, About and the background cut draw the same kiwi, cut not cracked"""
         for f in ('PrepareCover.java', 'CrackedKiwi.java', 'Crack.java'):
             self.assertIn('KiwiArt', (UI / f).read_text(encoding='utf-8'), f)
         self.assertNotIn('cubicTo', (UI / 'PrepareCover.java').read_text(encoding='utf-8'), 'the shell is KiwiArt\'s only')
+        art = (UI / 'KiwiArt.java').read_text(encoding='utf-8')
+        for gone in ('ZIG', 'clipPath', 'juice'):
+            self.assertNotIn(gone, art, 'no seam, no halves: ' + gone)
+        self.assertIn('clipRect(', art, 'a clean straight cut reveals the inside')
         breath = (UI / 'CrackedKiwi.java').read_text(encoding='utf-8')
-        self.assertIn('deg = 24.5f - 2.5f * (float) Math.cos', breath, 'opens and closes calmly, no rocking')
-        self.assertNotIn('rotate(', breath)
+        self.assertIn('deg = 3.5f * (float) Math.cos', breath, 'the whole slice turns a little, calmly')
+        self.assertNotIn('rotate(', breath)   # KiwiArt turns it, the view does not
 
 
 class About(unittest.TestCase):

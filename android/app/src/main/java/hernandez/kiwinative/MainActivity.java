@@ -262,7 +262,7 @@ public final class MainActivity extends Activity {
     }
 
     /** KIWI: the count Kiwi' About shows (hernandez.kiwinative.kiwi.ui.Cracked, made from these taps), in its words: upstream's line said "Bananas Popped" (n: the taps, now in it) */
-    private String poppedLine(long n) { return "Kiwi cracked: " + java.text.NumberFormat.getIntegerInstance().format(hernandez.kiwinative.kiwi.ui.Cracked.total(this)); }
+    private String poppedLine(long n) { return "Kiwi opened: " + java.text.NumberFormat.getIntegerInstance().format(hernandez.kiwinative.kiwi.ui.Cracked.total(this)); }   // KIWI
 
     /** The player wiki (its pages are written and kept up to date on the project's site, so the app links to it and keeps no copy) */
     static final String WIKI_URL = "https://github.com/jacojayy/Kiwi-Native/blob/main/kiwi/docs/FAQ.md";   // KIWI: this fork's questions and answers (upstream: Kiwi Native's player wiki, which describes that app's screens and games)

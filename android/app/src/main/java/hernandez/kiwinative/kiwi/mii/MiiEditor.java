@@ -437,7 +437,7 @@ public final class MiiEditor extends Activity {
         try { MiiStore.save(getFilesDir(), all); }
         catch (IOException e) { Toast.makeText(this, "The Mii was not saved: the app could not write its files. Try again.", Toast.LENGTH_LONG).show(); return; }
         Feel.done(this);
-        if (index < 0) hernandez.kiwinative.kiwi.ui.Cracked.mii(this);   // Kiwi cracked: the first Mii of the player's own
+        if (index < 0) hernandez.kiwinative.kiwi.ui.Cracked.mii(this);   // Kiwi opened: the first Mii of the player's own
         if (index >= 0) hernandez.kiwinative.kiwi.users.UserImages.miiChanged(this, MiiStore.hex(m.createId));   // a user whose picture it is gets the new face, in games too
         setResult(RESULT_OK, new Intent().putExtra(EXTRA_MII, MiiStore.hex(m.createId)));
         finish();

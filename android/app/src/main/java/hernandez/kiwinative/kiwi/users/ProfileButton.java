@@ -21,7 +21,7 @@ import hernandez.kiwinative.kiwi.ui.PUi;
  * The user playing now at Home's top right, beside FAQ and Settings (MainActivity's header buttons): their picture, their name under it. Shown only with two
  * or more users, the feature's threshold. A tap opens a menu below it: Profile (Settings › Users, their card focused) and Switch profile, which opens a dialog
  * in the middle of the screen with every user side by side. A switch makes that user the one games start with (UsersPort.setDefault), as "Who's playing?"
- * does when the app opens (WhoPlaysActivity), while the app's kiwi cracks open over the whole screen for a moment.
+ * does when the app opens (WhoPlaysActivity), while the app's kiwi is cut open over the whole screen for a moment.
  */
 public final class ProfileButton {
     private ProfileButton() {}
@@ -97,7 +97,7 @@ public final class ProfileButton {
         profile.requestFocus();
     }
 
-    /** Every user side by side in a dialog in the middle of the screen, the user playing now marked; a pick switches (with the cracking kiwi), Back keeps */
+    /** Every user side by side in a dialog in the middle of the screen, the user playing now marked; a pick switches (with the kiwi cut open), Back keeps */
     private static void switchDialog(Activity a, LinearLayout anchor, Runnable openSettings) {
         List<UsersPort.User> users = UsersPort.list(a);
         if (users.size() < 2) return;
@@ -163,7 +163,7 @@ public final class ProfileButton {
     }
 
     /**
-     * The switch: the user games start with is u now; over the whole window the app's kiwi cracks open with "Switching to <name>" under it for a moment
+     * The switch: the user games start with is u now; over the whole window the app's kiwi is cut open with "Switching to <name>" under it for a moment
      * (about 1.8 s), then it fades and Home shows the new user at its top right. Touches wait meanwhile
      */
     private static void switchTo(Activity a, UsersPort.User u, LinearLayout anchor, Runnable openSettings) {

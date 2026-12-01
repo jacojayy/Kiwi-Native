@@ -248,7 +248,7 @@ public final class MiiActivity extends Activity {
                     .setPositiveButton("Import", (x, w) -> {
                         miis.addAll(add);
                         if (!save()) return;
-                        hernandez.kiwinative.kiwi.ui.Cracked.mii(this);   // Kiwi cracked: the first Mii of the player's own
+                        hernandez.kiwinative.kiwi.ui.Cracked.mii(this);   // Kiwi opened: the first Mii of the player's own
                         focused = MiiStore.hex(add.get(0).createId);
                         build();
                     });

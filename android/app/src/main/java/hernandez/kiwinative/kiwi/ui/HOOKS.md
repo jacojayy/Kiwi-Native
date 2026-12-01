@@ -39,9 +39,10 @@ call `Haptics` themselves, and both would play.
   Kiwi icons (`pi_*` drawables, their two colours from a style; found by name, so a build without the Kiwi resources keeps its emoji).
 - `SettingsHelp` — what each Settings row does and its app default, for the second display's explanation of the row the focus is on
   (`BottomScreen.explain`, `BottomPanel`'s explanation page).
-- `AboutPage`, `AboutData`, `Cracked`, `CrackedCount`, `CrackedKiwi`, `Crack`, `KiwiArt` — Settings › About and Kiwi cracked: the four tabs, the
-  count and its rules (upstream's tap counter plus builds, shaders, play time and firsts), the app's kiwi (PrepareCover's, shared), cracked open on About
-  and on a tapped background kiwi (`KiwiBackgroundView.drawKiwi`'s one KIWI line).
+- `AboutPage`, `AboutData`, `Cracked`, `CrackedCount`, `CrackedKiwi`, `Crack`, `KiwiArt` — Settings › About and Kiwi opened: the four tabs, the
+  count and its rules (upstream's tap counter plus builds, shaders, play time and firsts), the app's kiwi (PrepareCover's, shared), cut open on About
+  and on a tapped background kiwi (`KiwiBackgroundView.drawKiwi`'s one KIWI line). The kiwi is cut by a clean straight edge, never cracked into halves;
+  the internal class names and preference keys keep their old spelling so saved counts carry over.
 - `SettingsSearch`, `AdvancedPort` — Settings' one search: the matching and order (Advanced's rule over every row), and Advanced's own search and page
   reached by reflection (`AdvancedSettings.table`, `AdvancedTable.visible`, `MainActivity.openAdvanced`).
 - `Haptics`, `Motion`: the launcher's feedback, six haptic words (TICK, CLICK, HEAVY, EDGE, DONE, REJECT) and six motion tokens (SNAP, FOCUS, ENTER, EXIT,

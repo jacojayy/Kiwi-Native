@@ -537,7 +537,7 @@ public final class BuildService extends Service {
     }
 
     /**
-     * Kiwi cracked (hernandez.kiwinative.kiwi.ui.Cracked): the game version this build made, from its job.json ("version": 0 for the base game, else the update's
+     * Kiwi opened (hernandez.kiwinative.kiwi.ui.Cracked): the game version this build made, from its job.json ("version": 0 for the base game, else the update's
      * number), and the shaders this build prepared (its shaders step's total, when this build wrote the job: "Already prepared" and a pack that fitted
      * prepared none). A version counted before adds nothing
      */
@@ -552,7 +552,7 @@ public final class BuildService extends Service {
                 if (sh != null && jf.lastModified() >= since) shaders = Math.max(0, sh.optLong("total", 0));
             }
         } catch (ReflectiveOperationException | IOException | org.json.JSONException e) {
-            Log.w(TAG, "kiwi cracked: the build's job is not readable: " + e);
+            Log.w(TAG, "kiwi opened: the build's job is not readable: " + e);
         }
         hernandez.kiwinative.kiwi.ui.Cracked.built(this, r.titleId, version < 0 ? null : "v" + version, shaders);
     }
@@ -637,7 +637,7 @@ public final class BuildService extends Service {
             ok = true;
             message = name + " is ready to play." + reused(r, dump) + shadersLeftOut(r, dump);
             progress("done", 100, message);
-            hernandez.kiwinative.kiwi.ui.CrackedCount.never(() -> cracked(r, dump, startedAt), e -> Log.w(TAG, "kiwi cracked: the build is not counted: " + e));   // after done; a failure in it is logged, never the build's
+            hernandez.kiwinative.kiwi.ui.CrackedCount.never(() -> cracked(r, dump, startedAt), e -> Log.w(TAG, "kiwi opened: the build is not counted: " + e));   // after done; a failure in it is logged, never the build's
             startCheck(r, dump);
         } catch (IOException e) {
             message = e.getMessage() == null ? e.toString() : e.getMessage();

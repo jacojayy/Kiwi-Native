@@ -861,7 +861,7 @@ public final class SettingsPage {
         e.key = s.key;
         e.icon = icon(s);
         e.title = s.label;
-        if (s.key.equals("about")) e.cracked = Cracked.total(a);   // About: Kiwi cracked, big
+        if (s.key.equals("about")) e.cracked = Cracked.total(a);   // About: Kiwi opened, big
         e.place = "Settings";
         e.text = s.line;
         e.rows = new ArrayList<>();

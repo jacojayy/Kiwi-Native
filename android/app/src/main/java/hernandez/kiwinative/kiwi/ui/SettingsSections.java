@@ -98,7 +98,7 @@ public final class SettingsSections {
             {"screens", "Both screens, a TV, rotation, keeping the screen on"}, {"users", "Users and Miis"},
             {"app", "Haptics, motion, the in-game panel, updates and Smooth Experience"},
             {"help", "Readiness check, self-test, log and answers"}, {"developer", "Advanced, tester settings, adb and Developer view"},
-            {"about", "The app, its games, credits, licenses and Kiwi cracked"}};
+            {"about", "The app, its games, credits, licenses and Kiwi opened"}};
 
     /** A section's few words of what it holds; its line when there are none. twoScreens: the device has a second screen (Screens says so) */
     public static String summary(Section s, boolean twoScreens) {

@@ -30,7 +30,7 @@ import hernandez.kiwinative.R;
  * Settings › About: a Segmented at its top right, Overview, Games, Credits and Licenses.
  * <ul>
  * <li>Overview: the app's badge, its name and version (the build tag below, to copy), what it is, Check for updates and two links; beside it Kiwi
- * cracked, the app's own kiwi cracked open (CrackedKiwi) over the count.</li>
+ * opened, the app's own kiwi cut open (CrackedKiwi) over the count.</li>
  * <li>Games: the games this version includes (the game catalog, kiwi/games.json, copied into the app as a raw resource), All, the ones new in this
  * version and the ones with a companion, each a card with its letter, name, version and tag.</li>
  * <li>Credits: the makers of the three projects, and the contributors, davdxpx first (AboutData).</li>
@@ -125,7 +125,7 @@ final class AboutPage {
         }
     }
 
-    /** Kiwi cracked: the kiwi, open, in a round tile; the count under it, kept up to date while it shows */
+    /** Kiwi opened: the kiwi, cut open, in a round tile; the count under it, kept up to date while it shows */
     private static View crackedCard(Activity a, boolean wide) {
         LinearLayout card = PUi.card(a);
         card.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -142,11 +142,11 @@ final class AboutPage {
         count.setFontFeatureSettings("tnum");
         count.setGravity(Gravity.CENTER);
         PUi.add(card, count, 6, PUi.wrap());
-        TextView label = PUi.text(a, "Kiwi cracked", 15, R.color.bn_text, 700);
+        TextView label = PUi.text(a, "Kiwi opened", 15, R.color.bn_text, 700);
         label.setGravity(Gravity.CENTER);
         PUi.add(card, label, 0, PUi.wrap());
-        card.setContentDescription(number(Cracked.total(a)) + " kiwi cracked");
-        Runnable update = () -> { long n = Cracked.total(a); count.setText(number(n)); card.setContentDescription(number(n) + " kiwi cracked"); };
+        card.setContentDescription(number(Cracked.total(a)) + " kiwi opened");
+        Runnable update = () -> { long n = Cracked.total(a); count.setText(number(n)); card.setContentDescription(number(n) + " kiwi opened"); };
         card.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
             @Override public void onViewAttachedToWindow(View v) { Cracked.listen(a, update); update.run(); Cracked.settle(a); }
             @Override public void onViewDetachedFromWindow(View v) { Cracked.unlisten(update); }

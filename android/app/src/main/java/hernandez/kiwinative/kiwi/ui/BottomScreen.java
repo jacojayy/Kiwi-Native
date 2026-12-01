@@ -73,7 +73,7 @@ public final class BottomScreen {
         public java.util.List<CharSequence[]> rows;   // a section: its rows' titles and values; null for a row
         public Object key;                   // what is explained (an equal key: updated in place, no fade)
         public java.util.function.Function<android.content.Context, View> view;   // a view of its own instead (built with this display's context); the fields above unused
-        public long cracked = -1;            // About: Kiwi cracked, shown big (its own page); -1: not About
+        public long cracked = -1;            // About: Kiwi opened, shown big (its own page); -1: not About
         public java.util.List<String[]> keys;   // the controller's keys for what the focus is on ({key, what it does}; the label "" for a key that shares the next one's), shown only while a controller is connected; null: none
     }
 
@@ -420,7 +420,7 @@ public final class BottomScreen {
                 launch = null; UI.removeCallbacks(launchEnd); UI.removeCallbacks(launchStuck); UI.removeCallbacks(launchDialog);   // back from the game
                 listen(x);
                 UI.post(BottomScreen::show);
-                Cracked.settle(x);   // back from a game: its play time counts for Kiwi cracked
+                Cracked.settle(x);   // back from a game: its play time counts for Kiwi opened
             }
             @Override public void onActivityResumed(Activity x) { if (isMain(x) && x == owner) { resumed = true; if (!showing()) UI.post(BottomScreen::show); } }
             @Override public void onActivityStopped(Activity x) {

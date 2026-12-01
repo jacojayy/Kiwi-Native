@@ -9,7 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Kiwi cracked (CrackedCount's rules) kept in the app's preferences: the taps on the background are upstream's own counter (Prefs.kiwisPopped, read
+ * Kiwi opened (CrackedCount's rules) kept in the app's preferences: the taps on the background are upstream's own counter (Prefs.kiwisPopped, read
  * here), the points of builds, shaders, play time and firsts are Kiwi' ("kiwi" preferences, one line). About and the second display listen for
  * changes. Every call runs in the launcher's process.
  */
@@ -41,7 +41,7 @@ public final class Cracked {
         catch (ClassCastException e) { return 0; }
     }
 
-    /** Kiwi cracked: the taps and the points */
+    /** Kiwi opened: the taps and the points */
     public static long total(Context c) { return CrackedCount.total(state(c), taps(c)); }
 
     /** A build of a game version ended well, having prepared shaders shaders (0 when not known) */
@@ -86,7 +86,7 @@ public final class Cracked {
     /**
      * The play time is the play-time ledger's (hernandez.kiwinative.kiwi.launch.PlayTime, files/kiwi-playtime.tsv: each game's time, counted only while it runs, not
      * while Build prepares its shaders, written by the game's process every 15 s and when it stops): what its total gained since the last look counts
-     * (CrackedCount.fromLedger). 0.1.7's Kiwi cracked measured each run itself; on the first look after that, the ledger counts as counted so far
+     * (CrackedCount.fromLedger). 0.1.7's Kiwi opened measured each run itself; on the first look after that, the ledger counts as counted so far
      * (CrackedCount.seenAtFirstLook), so no hour counts twice. On the worker only: it reads the ledger's file
      */
     private static synchronized void settleNow(Context c) {

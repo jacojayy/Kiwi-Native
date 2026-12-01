@@ -2,65 +2,55 @@ package hernandez.kiwinative.kiwi.ui;
 
 import android.graphics.Canvas;
 import android.graphics.Paint;
-import android.graphics.Path;
 
 /**
- * The app's kiwi (the slice of res/drawable-nodpi/kiwi_sprite.png, drawn in code: a peel ring, green flesh, a pale core and a ring of seeds, 108 units across)
- * split along its seam: drawn by PrepareCover while shaders are prepared, by CrackedKiwi on About, and by Crack when a kiwi of the background is tapped.
- * A crack runs down the seam, the halves swing apart about the foot (54, 90) and show the juice between them. Coordinates are the drawable's 108 units;
- * the caller scales.
+ * The app's kiwi (the slice of res/drawable-nodpi/kiwi_sprite.png drawn in code: a peel ring, green flesh, a pale core and a ring of seeds, 108 units across).
+ * A clean cut sweeps down the peel from the top and the inside shows: a kiwi is cut open, never cracked into halves. Drawn by PrepareCover while shaders are
+ * prepared, by CrackedKiwi on About and the second display, by CrackingKiwi while users switch and by Crack when a kiwi of the background is tapped.
+ * Coordinates are the drawable's 108 units; the caller scales.
  */
 final class KiwiArt {
-    static final float[] ZIG = {54, 18, 57, 27, 51, 36, 57, 45, 52, 54, 57, 63, 51, 72, 56, 81, 54, 92};   // the seam, top to foot
-    private static final float CX = 54, CY = 54, R = 36;   // the slice
-    private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG), line = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Path shell = new Path(), left = new Path(), right = new Path(), crack = new Path();
+    private static final float CX = 54, CY = 54, R = 36, TOP = 18, BOTTOM = 92;
+    private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG), line = new Paint(Paint.ANTI_ALIAS_FLAG), peel = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     KiwiArt() {
-        shell.addCircle(CX, CY, R, Path.Direction.CW);
-        left.moveTo(0, 0); right.moveTo(108, 0);
-        for (int i = 0; i < ZIG.length; i += 2) { left.lineTo(ZIG[i], ZIG[i + 1]); right.lineTo(ZIG[i], ZIG[i + 1]); }
-        left.lineTo(0, 108); left.close(); right.lineTo(108, 108); right.close();
-        line.setStyle(Paint.Style.STROKE); line.setStrokeJoin(Paint.Join.ROUND); line.setStrokeCap(Paint.Cap.ROUND);
+        peel.setColor(0xFF8A5A2E);                       // the whole kiwi, before the cut shows what is inside
+        line.setStyle(Paint.Style.STROKE);
+        line.setStrokeJoin(Paint.Join.ROUND);
+        line.setStrokeCap(Paint.Cap.ROUND);
     }
 
     /**
-     * crackT: how far the seam has run (0 to 1); swing: how far the halves have opened (0 to 1, the kernels show and the seam's line fades with it); deg:
-     * each half's angle about the foot; alpha: the whole kiwi's (255: opaque, drawn without a layer)
+     * cutT: how far the cut has swept down the peel (0 to 1); reveal: how far the inside has taken over (0 to 1, the cut line fades with it); deg: the whole
+     * kiwi's slight turn; alpha: the whole kiwi's (255: opaque, drawn without a layer)
      */
-    void draw(Canvas c, float crackT, float swing, float deg, int alpha) {
+    void draw(Canvas c, float cutT, float reveal, float deg, int alpha) {
         int layer = alpha < 255 ? c.saveLayerAlpha(0, 0, 108, 108, Math.max(0, alpha)) : -1;
-        if (swing > 0) {   // the juice, under the halves
-            fill.setColor(0xFF9CD13A); fill.setAlpha((int) (255 * Math.min(1f, swing * 2)));
-            c.drawOval(44, 22, 64, 56, fill); c.drawOval(43, 52, 65, 86, fill);
-            fill.setColor(0xFFF4EDCB); fill.setAlpha((int) (255 * Math.min(1f, swing * 2)));
-            c.drawOval(49, 30, 59, 46, fill); c.drawOval(48, 60, 60, 78, fill);
-            fill.setAlpha(255);
+        c.save();
+        c.rotate(deg, CX, CY);
+        inside(c);
+        float cut = TOP + (BOTTOM - TOP) * Math.max(0f, Math.min(1f, cutT));
+        if (cut < BOTTOM) {   // the peel still covers what the cut has not reached, to the right of a straight edge
+            c.save();
+            c.clipRect(cut, TOP - R, 108, BOTTOM + R);
+            c.drawCircle(CX, CY, R, peel);
+            c.restore();
         }
-        half(c, left, -deg);
-        half(c, right, deg);
-        if (crackT > 0 && swing < 1) {   // the seam, as far as it has run
-            crack.rewind();
-            float end = 18 + (92 - 18) * crackT;
-            crack.moveTo(ZIG[0], ZIG[1]);
-            for (int i = 2; i < ZIG.length; i += 2) {
-                if (ZIG[i + 1] <= end) { crack.lineTo(ZIG[i], ZIG[i + 1]); continue; }
-                float f = (end - ZIG[i - 1]) / (ZIG[i + 1] - ZIG[i - 1]);
-                crack.lineTo(ZIG[i - 2] + (ZIG[i] - ZIG[i - 2]) * f, end);
-                break;
-            }
-            line.setColor(0xFF5E3A17); line.setStrokeWidth(1.8f); line.setAlpha((int) (255 * (1 - swing)));
-            c.save(); c.clipPath(shell); c.drawPath(crack, line); c.restore();
+        if (cutT > 0f && reveal < 1f) {   // the cut itself, fading as the inside shows
+            line.setColor(0xFF5E3A17);
+            line.setStrokeWidth(1.8f);
+            line.setAlpha((int) (255 * (1 - Math.max(0f, Math.min(1f, reveal)))));
+            c.drawLine(cut, TOP, cut, BOTTOM, line);
             line.setAlpha(255);
         }
+        line.setColor(0xFF15150F);
+        line.setStrokeWidth(2f);
+        c.drawCircle(CX, CY, R, line);   // the outline
+        c.restore();
         if (layer >= 0) c.restoreToCount(layer);
     }
 
-    private void half(Canvas c, Path side, float deg) {
-        c.save();
-        c.rotate(deg, 54, 90);
-        c.clipPath(side);
-        fill.setColor(0xFF8A5A2E); c.drawCircle(CX, CY, R, fill);                 // the peel
+    private void inside(Canvas c) {
         fill.setColor(0xFF2E6B1E); c.drawCircle(CX, CY, R - 3.4f, fill);          // the flesh's dark rim
         fill.setColor(0xFF6DB02A); c.drawCircle(CX, CY, R - 5.2f, fill);          // the flesh
         fill.setColor(0xFF9CD13A); c.drawCircle(CX, CY, 21, fill);                // its lighter heart
@@ -76,7 +66,5 @@ final class KiwiArt {
             float x = CX + (float) Math.cos(a) * 17.5f, y = CY + (float) Math.sin(a) * 17.5f;
             c.save(); c.rotate((float) Math.toDegrees(a), x, y); c.drawOval(x - 2.4f, y - 1.2f, x + 2.4f, y + 1.2f, fill); c.restore();
         }
-        line.setColor(0xFF15150F); line.setStrokeWidth(2f); c.drawCircle(CX, CY, R, line);   // the outline
-        c.restore();
     }
 }

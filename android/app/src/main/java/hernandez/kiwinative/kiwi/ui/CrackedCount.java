@@ -5,7 +5,7 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * Kiwi cracked, the count on About (it replaces upstream's "Bananas Popped"), as rules over a small state. The total is the kiwi tapped on the
+ * Kiwi opened, the count on About (it replaces upstream's "Bananas Popped"), as rules over a small state. The total is the kiwi tapped on the
  * background (upstream's own counter, Prefs.kiwisPopped, so the old count carries over and every tap still counts there) plus the points here:
  * <ul>
  * <li>25 for the build of a game version not built before, and 1 for every 1,000 shaders that build prepared. The same version built again (Import
@@ -67,7 +67,7 @@ public final class CrackedCount {
 
     /**
      * What the first look at the ledger takes as counted already: nothing on an install that never measured play time, so all the ledger holds counts;
-     * the whole ledger after 0.1.7, whose Kiwi cracked measured each run itself (measuredBefore), so those hours do not count twice
+     * the whole ledger after 0.1.7, whose Kiwi opened measured each run itself (measuredBefore), so those hours do not count twice
      */
     public static long seenAtFirstLook(boolean measuredBefore, long total) { return measuredBefore ? Math.max(0, total) : 0; }
 

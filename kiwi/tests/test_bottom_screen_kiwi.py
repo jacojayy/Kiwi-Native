@@ -66,7 +66,7 @@ class Panel(unittest.TestCase):
         view = read(MAIN / 'KiwiBackgroundView.java')
         self.assertIn('private static final long POP_MS = 260, RESPAWN_MS = 5000, GROW_MS = 380;', view)
         self.assertIn('static long addKiwiPopped(Context c)', read(MAIN / 'Prefs.java'))
-        self.assertIn('"Kiwi cracked: "', read(MAIN / 'MainActivity.java'))   # upstream's Settings card says what Kiwi' About says (2026-11-24)
+        self.assertIn('"Kiwi opened: "', read(MAIN / 'MainActivity.java'))   # upstream's Settings card says what Kiwi' About says (2026-11-24)
 
 
 if __name__ == '__main__':

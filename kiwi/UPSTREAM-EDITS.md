@@ -2011,7 +2011,7 @@ system's animations are off, keeps the burst.
 
 | File | Hunks | Change | Marker |
 |---|---|---|---|
-| `android/app/src/main/java/hernandez/kiwinative/KiwiBackgroundView.java` | 1 | `drawKiwi`'s first line: `hernandez.kiwinative.kiwi.ui.Crack.draw(...)` draws the pop while it cracks | `KIWI` |
+| `android/app/src/main/java/hernandez/kiwinative/KiwiBackgroundView.java` | 1 | `drawKiwi`'s first line: `hernandez.kiwinative.kiwi.ui.Crack.draw(...)` draws the pop as a clean cut (Kiwi opened since 2026-12-01) | `KIWI` |
 
 Kiwi' own files, no marker: `android/app/src/main/java/hernandez/kiwinative/kiwi/ui/` (`Crack.java`, `CrackedKiwi.java`, `KiwiArt.java`, `Cracked.java`,
 `CrackedCount.java`, `AboutPage.java`, `AboutData.java` new; `PrepareCover.java` draws through `KiwiArt`; `SettingsPage.java`, `BottomPanel.java`,
