@@ -1418,6 +1418,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
 
     /** The last lines of the log over the surface, once a second: until the game's first frame, then only with the setting on (TouchControls.showLog), or after a crash */
     private boolean drawing, failed;
+    private long tailSeen;   // KIWI: the log length at the last look (tail)
     private void tail() {
         if (log == null) return;
         if (stopped || paused) { ui.postDelayed(this::tail, 2000); return; }   // the log does not move while the game is suspended
@@ -1427,8 +1428,15 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             r.seek(from);
             r.readFully(b);
             String text = new String(b, StandardCharsets.UTF_8);
+            // KIWI: look for the first-frame lines in everything written since the last look, not only the last 2 KB shown: long stats lines within the second kept the log over the picture
+            if (!drawing && tailSeen < from) {
+                long s0 = Math.max(tailSeen, from - (1 << 18)); byte[] m = new byte[(int) (from - s0)]; r.seek(s0); r.readFully(m);
+                String more = new String(m, StandardCharsets.UTF_8);
+                if (more.contains("[nvn] frame ") || more.contains("[longframe]") || more.contains("window frame rate")) drawing = true;
+            }
+            tailSeen = n;
             if (text.contains("[nvn] frame ") || text.contains("[longframe]") || text.contains("window frame rate")) drawing = true;   // the host logs these once frames are presented
-            if (text.contains("CRASH sig=") || text.contains("FATAL")) failed = true;
+            if (LogDigest.runFailed(text, from > 0)) failed = true;   // not a game's own "[game] … FATAL" line (LogDigest.runFailed)
             overlay.setVisibility(!drawing || failed || TouchControls.showLog(this) ? View.VISIBLE : View.GONE);
             hernandez.kiwinative.kiwi.ui.StartCover.tail(this, overlay, drawing, failed, TouchControls.showLog(this));   // KIWI: the start screen goes at the first frame, a failure shows its card
             String[] lines = text.split("\n");
