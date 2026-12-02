@@ -548,7 +548,9 @@ int plat_rename_swap(const char *a, const char *b) {
     if (!syscall(SYS_renameat2, AT_FDCWD, a, AT_FDCWD, b, 2 /* RENAME_EXCHANGE */)) { swap_dir_sync(b); return 0; }   // KIWI: the exchange too
     if (errno != EINVAL && errno != ENOSYS && errno != EXDEV && errno != ENOTSUP) return -1;
     char m1[4200]; if (snprintf(m1, sizeof m1, "%s.pend1", b) >= (int)sizeof m1) { errno = ENAMETOOLONG; return -1; }
-    if (swap_marker(m1, a)) return -1;                                  // from here on the commit is rolled forward, also after a crash
+    if (swap_marker(m1, a)) {   // KIWI: a marker that could not be written (a full disk) goes, or a stays (-2) for the one left
+        int e = errno; int kept = unlink(m1) && errno != ENOENT; errno = e; return kept ? -2 : -1;
+    }                                                                   // from here on the commit is rolled forward, also after a crash
     return swap_apply(a, b, 1);
 }
 // The folder a marker of b may name: only b's own siblings b.new (a commit), b.re (a work directory's reclone) and b.restore (the Android launcher's save restore,
