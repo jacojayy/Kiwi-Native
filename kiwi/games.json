@@ -212,7 +212,7 @@
       "readme_update": "1.1.0",
       "package": "v393216",
       "companion": false,
-      "since": "0.1.10",
+      "since": null,
       "contributors": [
         "ydorb-design"
       ],
@@ -294,7 +294,7 @@
       "readme_update": "1.0.13",
       "package": "v851968",
       "companion": false,
-      "since": "0.1.10",
+      "since": null,
       "contributors": [
         "Filip722"
       ],
@@ -315,7 +315,7 @@
       "readme_update": "1.1.3167",
       "package": "v327680",
       "companion": false,
-      "since": "0.1.10",
+      "since": null,
       "contributors": [
         "rossmessing"
       ],
@@ -376,7 +376,7 @@
       "readme_update": "1048576",
       "package": "v1048576",
       "companion": false,
-      "since": "0.1.10",
+      "since": null,
       "contributors": [],
       "profile": "dm/games/0100EAE010560000/game.tsv",
       "note": "dm/games/0100EAE010560000/README.md"
@@ -433,7 +433,7 @@
       "readme_update": "1.0.0",
       "package": "v0",
       "companion": false,
-      "since": "0.1.10",
+      "since": null,
       "contributors": [
         "Sed-El"
       ],
@@ -513,7 +513,7 @@
       "readme_update": "1.0.6",
       "package": "v393216",
       "companion": false,
-      "since": "0.1.10",
+      "since": null,
       "contributors": [
         "marojiro"
       ],
@@ -558,7 +558,7 @@
       "readme_update": "1.0.0, 1.0.1",
       "package": "v65536",
       "companion": false,
-      "since": "0.1.10",
+      "since": null,
       "contributors": [],
       "profile": "dm/games/01007B600D5BC000/game.tsv",
       "note": "dm/games/01007B600D5BC000/README.md"
@@ -617,7 +617,7 @@
       "readme_update": "1.0.19657",
       "package": "v720896",
       "companion": false,
-      "since": "0.1.10",
+      "since": null,
       "contributors": [
         "delusional-png"
       ],
@@ -664,7 +664,7 @@
       "readme_update": "1.0.0",
       "package": "v0",
       "companion": false,
-      "since": "0.1.10",
+      "since": null,
       "contributors": [
         "dnyan007"
       ],
@@ -801,7 +801,7 @@
       "readme_update": "1.4.0",
       "package": "v262144",
       "companion": false,
-      "since": "0.1.10",
+      "since": null,
       "contributors": [],
       "profile": "dm/games/0100C8E01DD16000/game.tsv",
       "note": "dm/games/0100C8E01DD16000/README.md"
@@ -971,7 +971,7 @@
       "readme_update": "1.0.0",
       "package": "v0",
       "companion": false,
-      "since": "0.1.10",
+      "since": null,
       "contributors": [
         "ydorb-design"
       ],
@@ -1032,7 +1032,7 @@
       "readme_update": "1.0.6962",
       "package": "v65536",
       "companion": false,
-      "since": "0.1.10",
+      "since": null,
       "contributors": [
         "Filip722"
       ],
@@ -1074,7 +1074,7 @@
       "readme_update": "4.0.0a",
       "package": "v393216",
       "companion": false,
-      "since": "0.1.10",
+      "since": null,
       "contributors": [
         "intermission88"
       ],
@@ -1198,7 +1198,7 @@
       "readme_update": "1.0.1",
       "package": "v65536",
       "companion": true,
-      "since": "0.1.10",
+      "since": null,
       "contributors": [
         "aaron4567891-prog"
       ],
@@ -1245,7 +1245,7 @@
       "readme_update": "1.4.0",
       "package": "v458752",
       "companion": false,
-      "since": "0.1.10",
+      "since": null,
       "contributors": [],
       "profile": "dm/games/0100149019460000/game.tsv",
       "note": "dm/games/0100149019460000/README.md"
@@ -1264,7 +1264,7 @@
       "readme_update": "1.0.1",
       "package": "v65536",
       "companion": false,
-      "since": "0.1.10",
+      "since": null,
       "contributors": [],
       "profile": "dm/games/0100B0C0086B0000/game.tsv",
       "note": "dm/games/0100B0C0086B0000/README.md"
@@ -1283,7 +1283,7 @@
       "readme_update": "1.0.1",
       "package": "v65536",
       "companion": false,
-      "since": "0.1.10",
+      "since": null,
       "contributors": [
         "ddagent"
       ],
@@ -1323,7 +1323,7 @@
       "readme_update": "1.0.7",
       "package": "v458752",
       "companion": false,
-      "since": "0.1.10",
+      "since": null,
       "contributors": [
         "Filip722"
       ],
@@ -1344,7 +1344,7 @@
       "readme_update": "1.0.0",
       "package": "v0",
       "companion": false,
-      "since": "0.1.10",
+      "since": null,
       "contributors": [],
       "profile": "dm/games/0100DCD01F306000/game.tsv",
       "note": "dm/games/0100DCD01F306000/README.md"
@@ -1403,7 +1403,7 @@
       "readme_update": "1.0.4",
       "package": "v262144",
       "companion": false,
-      "since": "0.1.10",
+      "since": null,
       "contributors": [
         "ridhanwara"
       ],
@@ -1443,7 +1443,7 @@
       "readme_update": "1.70",
       "package": "v655360",
       "companion": false,
-      "since": "0.1.10",
+      "since": null,
       "contributors": [
         "tapionallanaire"
       ],
@@ -1464,7 +1464,7 @@
       "readme_update": "1.70",
       "package": "v655360",
       "companion": false,
-      "since": "0.1.10",
+      "since": null,
       "contributors": [
         "tapionallanaire"
       ],
@@ -1525,7 +1525,7 @@
       "readme_update": "1.1.1",
       "package": "v262144",
       "companion": false,
-      "since": "0.1.10",
+      "since": null,
       "contributors": [],
       "profile": "dm/games/01007C600EB42000/game.tsv",
       "note": "dm/games/01007C600EB42000/README.md"
@@ -1584,7 +1584,7 @@
       "readme_update": "1.0.0",
       "package": "v0",
       "companion": false,
-      "since": "0.1.10",
+      "since": null,
       "contributors": [],
       "profile": "dm/games/0100D9601A994000/game.tsv",
       "note": "dm/games/0100D9601A994000/README.md"
@@ -1629,7 +1629,7 @@
       "readme_update": "1.2.1",
       "package": "v196608",
       "companion": false,
-      "since": "0.1.10",
+      "since": null,
       "contributors": [],
       "profile": "dm/games/01008DD013200000/game.tsv",
       "note": "dm/games/01008DD013200000/README.md"
@@ -1648,7 +1648,7 @@
       "readme_update": "1.0.4",
       "package": "v262144",
       "companion": false,
-      "since": "0.1.10",
+      "since": null,
       "contributors": [
         "rossmessing"
       ],
@@ -1688,7 +1688,7 @@
       "readme_update": "1.6.2",
       "package": "v589824",
       "companion": false,
-      "since": "0.1.10",
+      "since": null,
       "contributors": [
         "zeedif"
       ],
@@ -1709,7 +1709,7 @@
       "readme_update": "1.1.0",
       "package": "v65536",
       "companion": false,
-      "since": "0.1.10",
+      "since": null,
       "contributors": [
         "zeedif"
       ],
@@ -1730,7 +1730,7 @@
       "readme_update": "1.5.3",
       "package": "v524288",
       "companion": false,
-      "since": "0.1.10",
+      "since": null,
       "contributors": [
         "zeedif"
       ],
@@ -1751,7 +1751,7 @@
       "readme_update": "1.5.3",
       "package": "v720896",
       "companion": false,
-      "since": "0.1.10",
+      "since": null,
       "contributors": [
         "zeedif"
       ],
@@ -1772,7 +1772,7 @@
       "readme_update": "1.4.2",
       "package": "v655360",
       "companion": false,
-      "since": "0.1.10",
+      "since": null,
       "contributors": [
         "zeedif"
       ],
@@ -1793,7 +1793,7 @@
       "readme_update": "1.3.2",
       "package": "v589824",
       "companion": false,
-      "since": "0.1.10",
+      "since": null,
       "contributors": [
         "zeedif"
       ],
@@ -1814,7 +1814,7 @@
       "readme_update": "1.3.0",
       "package": "v327680",
       "companion": false,
-      "since": "0.1.10",
+      "since": null,
       "contributors": [
         "zeedif"
       ],
@@ -1835,7 +1835,7 @@
       "readme_update": "1.2.0",
       "package": "v131072",
       "companion": false,
-      "since": "0.1.10",
+      "since": null,
       "contributors": [
         "zeedif"
       ],
@@ -1856,7 +1856,7 @@
       "readme_update": "1.0.0",
       "package": "v0",
       "companion": false,
-      "since": "0.1.10",
+      "since": null,
       "contributors": [
         "zeedif"
       ],
@@ -1877,7 +1877,7 @@
       "readme_update": "1.0.0",
       "package": "v0",
       "companion": false,
-      "since": "0.1.10",
+      "since": null,
       "contributors": [
         "zeedif"
       ],
@@ -2132,7 +2132,7 @@
       "readme_update": "2.0.0",
       "package": "v131072",
       "companion": false,
-      "since": "0.1.10",
+      "since": null,
       "contributors": [
         "aldotms89"
       ],
@@ -2393,7 +2393,7 @@
       "readme_update": "1.7.9b",
       "package": "v524288",
       "companion": true,
-      "since": "0.1.10",
+      "since": null,
       "contributors": [],
       "profile": "dm/games/010021C000B6A000/game.tsv",
       "note": "dm/games/010021C000B6A000/README.md"
@@ -2417,7 +2417,7 @@
       "readme_update": "1.0.0, 1.0.2",
       "package": "v131072",
       "companion": false,
-      "since": "0.1.10",
+      "since": null,
       "contributors": [
         "Sed-El"
       ],
@@ -2443,7 +2443,7 @@
       "readme_update": "1.0.0, 1.1.0",
       "package": "v131072",
       "companion": false,
-      "since": "0.1.10",
+      "since": null,
       "contributors": [
         "Sed-El"
       ],
@@ -2485,7 +2485,7 @@
       "readme_update": "1.0.6",
       "package": "v131072",
       "companion": false,
-      "since": "0.1.10",
+      "since": null,
       "contributors": [],
       "profile": "dm/games/01007B102141A000/game.tsv",
       "note": "dm/games/01007B102141A000/README.md"
@@ -2504,7 +2504,7 @@
       "readme_update": "1.0.0",
       "package": "v0",
       "companion": false,
-      "since": "0.1.10",
+      "since": null,
       "contributors": [
         "tapionallanaire"
       ],
@@ -2644,7 +2644,7 @@
       "readme_update": "1.5.0",
       "package": "v327680",
       "companion": false,
-      "since": "0.1.10",
+      "since": null,
       "contributors": [],
       "profile": "dm/games/010008301AA96000/game.tsv",
       "note": "dm/games/010008301AA96000/README.md"
@@ -2770,7 +2770,7 @@
       "readme_update": "458752",
       "package": "v458752",
       "companion": false,
-      "since": "0.1.10",
+      "since": null,
       "contributors": [
         "Alliance-Sky"
       ],
@@ -2892,7 +2892,7 @@
       "readme_update": "1.0.0",
       "package": "v0",
       "companion": false,
-      "since": "0.1.10",
+      "since": null,
       "contributors": [
         "darth0n3"
       ],
