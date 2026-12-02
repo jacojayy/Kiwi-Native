@@ -1793,7 +1793,10 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         Native.deviceRemoved(id); deviceAxes.remove(id);
         if (padMotion != null) padMotion.detach(id);
         if (order != null) order.removed(id);
-        if (pads.remove(id)) controls.setGamepad(!pads.isEmpty());
+        if (pads.remove(id)) {   // KIWI: reroute rumble when a gamepad disconnects
+            controls.setGamepad(!pads.isEmpty());
+            if (rumble != null) rumble.reroute(pads);
+        }
     }
     private void padConnected(int id) {
         if (!pads.add(id)) return;
